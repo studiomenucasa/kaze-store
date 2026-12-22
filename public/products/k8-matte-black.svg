@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <radialGradient id="k8m-glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0b0d11" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="k8m-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e3440"/>
+      <stop offset="50%" stop-color="#14181f"/>
+      <stop offset="100%" stop-color="#080a0e"/>
+    </linearGradient>
+    <linearGradient id="k8m-key" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#262b35"/>
+      <stop offset="100%" stop-color="#101318"/>
+    </linearGradient>
+    <linearGradient id="k8m-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="k8m-sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="1000" fill="none"/>
+  <ellipse cx="500" cy="495" rx="430" ry="260" fill="url(#k8m-glow)"/>
+  <ellipse cx="500" cy="645" rx="385" ry="48" fill="#000" opacity="0.76" filter="url(#k8m-sh)"/>
+  <path d="M 330 355 C 330 245, 460 225, 515 160 C 555 112, 620 98, 690 88" fill="none" stroke="#181c24" stroke-width="11" stroke-linecap="round"/>
+  <path d="M 330 355 C 330 245, 460 225, 515 160 C 555 112, 620 98, 690 88" fill="none" stroke="#536073" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round" opacity="0.6"/>
+  <g transform="translate(500, 495) rotate(-6) skewX(-4)">
+    <rect x="-392" y="-138" width="784" height="292" rx="22" fill="#050608" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+    <rect x="-360" y="146" width="720" height="4" rx="2" fill="url(#k8m-cyan)"/>
+    <rect x="-386" y="-150" width="772" height="290" rx="20" fill="url(#k8m-frame)" stroke="rgba(255,255,255,0.18)" stroke-width="1.4"/>
+    <rect x="-366" y="-130" width="732" height="250" rx="12" fill="#090c11" stroke="rgba(56,189,248,0.28)"/>
+    <g transform="translate(-354, -118)" fill="url(#k8m-key)" stroke="rgba(255,255,255,0.12)" stroke-width="0.8">
+      <rect x="0" y="0" width="42" height="36" rx="5" fill="#173145" stroke="#38bdf8" stroke-opacity="0.75"/>
+      <rect x="49" y="0" width="42" height="36" rx="5"/><rect x="98" y="0" width="42" height="36" rx="5"/><rect x="147" y="0" width="42" height="36" rx="5"/>
+      <rect x="196" y="0" width="42" height="36" rx="5"/><rect x="245" y="0" width="42" height="36" rx="5"/><rect x="294" y="0" width="42" height="36" rx="5"/>
+      <rect x="343" y="0" width="42" height="36" rx="5"/><rect x="392" y="0" width="42" height="36" rx="5"/><rect x="441" y="0" width="42" height="36" rx="5"/>
+      <rect x="490" y="0" width="42" height="36" rx="5"/><rect x="539" y="0" width="42" height="36" rx="5"/><rect x="588" y="0" width="42" height="36" rx="5"/>
+      <circle cx="676" cy="18" r="18" fill="#191e26" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
+      <g transform="translate(0, 44)">
+        <rect x="0" y="0" width="42" height="38" rx="5"/><rect x="49" y="0" width="42" height="38" rx="5"/><rect x="98" y="0" width="42" height="38" rx="5"/><rect x="147" y="0" width="42" height="38" rx="5"/>
+        <rect x="196" y="0" width="42" height="38" rx="5"/><rect x="245" y="0" width="42" height="38" rx="5"/><rect x="294" y="0" width="42" height="38" rx="5"/><rect x="343" y="0" width="42" height="38" rx="5"/>
+        <rect x="392" y="0" width="42" height="38" rx="5"/><rect x="441" y="0" width="42" height="38" rx="5"/><rect x="490" y="0" width="42" height="38" rx="5"/><rect x="539" y="0" width="42" height="38" rx="5"/>
+        <rect x="588" y="0" width="70" height="38" rx="5"/><rect x="665" y="0" width="42" height="38" rx="5"/>
+      </g>
+      <g transform="translate(0, 90)">
+        <rect x="0" y="0" width="60" height="38" rx="5"/><rect x="67" y="0" width="42" height="38" rx="5"/>
+        <rect x="116" y="0" width="42" height="38" rx="5" fill="#173145" stroke="#38bdf8" stroke-opacity="0.55"/>
+        <rect x="165" y="0" width="42" height="38" rx="5"/><rect x="214" y="0" width="42" height="38" rx="5"/><rect x="263" y="0" width="42" height="38" rx="5"/>
+        <rect x="312" y="0" width="42" height="38" rx="5"/><rect x="361" y="0" width="42" height="38" rx="5"/><rect x="410" y="0" width="42" height="38" rx="5"/>
+        <rect x="459" y="0" width="42" height="38" rx="5"/><rect x="508" y="0" width="42" height="38" rx="5"/><rect x="557" y="0" width="42" height="38" rx="5"/>
+        <rect x="606" y="0" width="52" height="38" rx="5"/><rect x="665" y="0" width="42" height="38" rx="5"/>
+      </g>
+      <g transform="translate(0, 136)">
+        <rect x="0" y="0" width="74" height="38" rx="5"/>
+        <rect x="81" y="0" width="42" height="38" rx="5" fill="#173145" stroke="#38bdf8" stroke-opacity="0.55"/>
+        <rect x="130" y="0" width="42" height="38" rx="5" fill="#173145" stroke="#38bdf8" stroke-opacity="0.55"/>
+        <rect x="179" y="0" width="42" height="38" rx="5" fill="#173145" stroke="#38bdf8" stroke-opacity="0.55"/>
+        <rect x="228" y="0" width="42" height="38" rx="5"/><rect x="277" y="0" width="42" height="38" rx="5"/><rect x="326" y="0" width="42" height="38" rx="5"/>
+        <rect x="375" y="0" width="42" height="38" rx="5"/><rect x="424" y="0" width="42" height="38" rx="5"/><rect x="473" y="0" width="42" height="38" rx="5"/>
+        <rect x="522" y="0" width="42" height="38" rx="5"/>
+        <rect x="571" y="0" width="87" height="38" rx="5" fill="#173145" stroke="#38bdf8" stroke-opacity="0.65"/>
+        <rect x="665" y="0" width="42" height="38" rx="5"/>
+      </g>
+      <g transform="translate(0, 182)">
+        <rect x="0" y="0" width="54" height="38" rx="5"/><rect x="61" y="0" width="46" height="38" rx="5"/><rect x="114" y="0" width="46" height="38" rx="5"/>
+        <rect x="167" y="0" width="290" height="38" rx="5" stroke="rgba(56,189,248,0.4)"/>
+        <line x1="265" y1="19" x2="360" y2="19" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+        <rect x="464" y="0" width="46" height="38" rx="5"/><rect x="517" y="0" width="46" height="38" rx="5"/>
+        <rect x="570" y="0" width="42" height="38" rx="5"/><rect x="619" y="0" width="42" height="38" rx="5"/><rect x="668" y="0" width="39" height="38" rx="5"/>
+      </g>
+    </g>
+  </g>
+  <text x="500" y="790" text-anchor="middle" fill="#8e929b" font-family="Space Grotesk, sans-serif" font-size="18" letter-spacing="6" opacity="0.65">FREE WOLF K8 // MATTE BLACK</text>
+</svg>

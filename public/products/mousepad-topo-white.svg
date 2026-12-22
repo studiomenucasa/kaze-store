@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <radialGradient id="mpw-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0b0d11" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mpw-surf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="55%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <clipPath id="mpw-clip">
+      <polygon points="145,355 835,320 905,635 95,675"/>
+    </clipPath>
+    <filter id="mpw-sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="1000" fill="none"/>
+  <ellipse cx="500" cy="510" rx="440" ry="220" fill="url(#mpw-glow)"/>
+  <polygon points="140,382 840,348 914,662 88,704" fill="#000" opacity="0.88" filter="url(#mpw-sh)"/>
+  <polygon points="145,355 835,320 905,635 95,675" fill="url(#mpw-surf)" stroke="#94a3b8" stroke-width="2"/>
+  <g clip-path="url(#mpw-clip)" fill="none" stroke="#1e293b" stroke-width="1.8" opacity="0.38">
+    <path d="M 80 430 C 260 360, 410 510, 620 420 C 760 365, 840 410, 940 370"/>
+    <path d="M 80 472 C 280 400, 430 555, 645 462 C 785 405, 855 450, 940 412"/>
+    <path d="M 80 518 C 300 445, 450 600, 668 508 C 805 450, 868 492, 940 460"/>
+    <path d="M 80 568 C 320 495, 470 645, 690 555 C 825 500, 880 540, 940 515"/>
+    <ellipse cx="320" cy="440" rx="125" ry="52"/><ellipse cx="320" cy="440" rx="76" ry="30"/>
+    <ellipse cx="705" cy="520" rx="115" ry="48"/><ellipse cx="705" cy="520" rx="68" ry="28"/>
+  </g>
+  <polygon points="155,365 825,330 893,625 107,664" fill="none" stroke="rgba(15,23,42,0.42)" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="802" y="610" text-anchor="end" fill="#0f172a" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="700" letter-spacing="6" opacity="0.72">KAZE</text>
+  <text x="500" y="790" text-anchor="middle" fill="#8e929b" font-family="Space Grotesk, sans-serif" font-size="18" letter-spacing="6" opacity="0.65">800×300 // TOPO WHITE</text>
+</svg>

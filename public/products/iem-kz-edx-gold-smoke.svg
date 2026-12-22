@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <radialGradient id="iemg-glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#d4a84b" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0b0d11" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="iemg-shell" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b4049"/>
+      <stop offset="50%" stop-color="#17191f"/>
+      <stop offset="100%" stop-color="#090b0f"/>
+    </linearGradient>
+    <radialGradient id="iemg-driver" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="48%" stop-color="#d4a84b"/>
+      <stop offset="100%" stop-color="#785116"/>
+    </radialGradient>
+    <filter id="iemg-sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="1000" fill="none"/>
+  <circle cx="500" cy="480" r="370" fill="url(#iemg-glow)"/>
+  <ellipse cx="500" cy="705" rx="280" ry="38" fill="#000" opacity="0.82" filter="url(#iemg-sh)"/>
+  <!-- Coiled cable -->
+  <path d="M 320 340 C 210 250, 160 440, 260 590 C 370 740, 620 755, 745 610 C 840 500, 815 270, 680 340"
+        fill="none" stroke="#13161d" stroke-width="14" stroke-linecap="round"/>
+  <path d="M 320 340 C 210 250, 160 440, 260 590 C 370 740, 620 755, 745 610 C 840 500, 815 270, 680 340"
+        fill="none" stroke="#c2a35d" stroke-width="3.6" stroke-dasharray="6 9" opacity="0.82" stroke-linecap="round"/>
+  <!-- Left IEM -->
+  <g transform="translate(365, 455) rotate(-18)">
+    <path d="M 85 -28 C 128 -48, 168 -24, 156 26 C 144 64, 98 66, 72 34 Z" fill="#17191f" stroke="rgba(255,255,255,0.1)"/>
+    <path d="M -92 10 C -96 -82, -16 -122, 62 -92 C 110 -74, 114 4, 80 68 C 44 132, -44 136, -78 78 Z"
+          fill="url(#iemg-shell)" stroke="rgba(212,168,75,0.52)" stroke-width="2"/>
+    <circle cx="8" cy="-4" r="46" fill="#0d0f14" stroke="rgba(212,168,75,0.65)" stroke-width="2"/>
+    <circle cx="8" cy="-4" r="30" fill="url(#iemg-driver)"/>
+    <circle cx="8" cy="-4" r="13" fill="#0d0f14"/>
+    <text x="10" y="76" text-anchor="middle" fill="#fde68a" font-family="Space Grotesk, sans-serif" font-size="11" letter-spacing="3">KZ EDX</text>
+  </g>
+  <!-- Right IEM -->
+  <g transform="translate(635, 455) scale(-1,1) rotate(-18)">
+    <path d="M 85 -28 C 128 -48, 168 -24, 156 26 C 144 64, 98 66, 72 34 Z" fill="#17191f" stroke="rgba(255,255,255,0.1)"/>
+    <path d="M -92 10 C -96 -82, -16 -122, 62 -92 C 110 -74, 114 4, 80 68 C 44 132, -44 136, -78 78 Z"
+          fill="url(#iemg-shell)" stroke="rgba(212,168,75,0.52)" stroke-width="2"/>
+    <circle cx="8" cy="-4" r="46" fill="#0d0f14" stroke="rgba(212,168,75,0.65)" stroke-width="2"/>
+    <circle cx="8" cy="-4" r="30" fill="url(#iemg-driver)"/>
+    <circle cx="8" cy="-4" r="13" fill="#0d0f14"/>
+  </g>
+  <!-- Y-split + gold plug -->
+  <rect x="470" y="688" width="60" height="24" rx="8" fill="#1c2029" stroke="rgba(212,168,75,0.5)"/>
+  <text x="500" y="838" text-anchor="middle" fill="#8e929b" font-family="Space Grotesk, sans-serif" font-size="18" letter-spacing="6" opacity="0.65">KZ EDX PRO // GOLD SMOKE</text>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <radialGradient id="bam-glow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#0b0d11" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bam-case" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a303b"/>
+      <stop offset="50%" stop-color="#12151b"/>
+      <stop offset="100%" stop-color="#07090d"/>
+    </linearGradient>
+    <filter id="bam-sh" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="1000" fill="none"/>
+  <circle cx="500" cy="480" r="390" fill="url(#bam-glow)"/>
+  <ellipse cx="500" cy="728" rx="370" ry="40" fill="#000" opacity="0.86" filter="url(#bam-sh)"/>
+  <!-- EVA Carry Case (back) -->
+  <g transform="translate(500, 385)">
+    <rect x="-255" y="-140" width="510" height="270" rx="44" fill="url(#bam-case)" stroke="rgba(255,255,255,0.16)" stroke-width="1.6"/>
+    <rect x="-238" y="-123" width="476" height="236" rx="34" fill="none" stroke="rgba(255,255,255,0.06)" stroke-dasharray="6 4"/>
+    <text x="0" y="10" text-anchor="middle" fill="#e2e8f0" font-family="Space Grotesk, sans-serif" font-size="28" font-weight="700" letter-spacing="14" opacity="0.72">KAZE</text>
+    <text x="0" y="38" text-anchor="middle" fill="#38bdf8" font-family="Inter, sans-serif" font-size="11" letter-spacing="4" opacity="0.85">5-IN-1 MOBILE PACK</text>
+  </g>
+  <!-- DY68 Cooler (left-center) -->
+  <g transform="translate(310, 575)">
+    <circle cx="0" cy="0" r="118" fill="url(#bam-case)" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="2.2"/>
+    <circle cx="0" cy="0" r="90" fill="#06080b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="0" y="7" text-anchor="middle" fill="#e0f2fe" font-family="Space Grotesk, sans-serif" font-size="24" font-weight="700">DY68</text>
+  </g>
+  <!-- Multi-Color Finger Sleeves (center) -->
+  <g transform="translate(510, 595)">
+    <rect x="-56" y="-48" width="38" height="96" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <rect x="-10" y="-56" width="38" height="104" rx="18" fill="#1e293b" stroke="#f472b6" stroke-width="2"/>
+    <rect x="36" y="-44" width="38" height="92" rx="18" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
+  </g>
+  <!-- Screen Cleaner Spray + Gaming Powder (right) -->
+  <g transform="translate(712, 570)">
+    <rect x="-32" y="-76" width="52" height="148" rx="12" fill="#181c24" stroke="#94a3b8" stroke-width="1.5"/>
+    <rect x="-24" y="-98" width="36" height="22" rx="5" fill="#38bdf8" opacity="0.85"/>
+    <text x="-6" y="4" text-anchor="middle" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="8" font-weight="700" letter-spacing="1">CLEAN</text>
+    <!-- Gaming powder bottle -->
+    <rect x="36" y="-42" width="44" height="114" rx="14" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+    <rect x="44" y="-60" width="28" height="18" rx="5" fill="#0f172a"/>
+    <rect x="36" y="-6" width="44" height="36" fill="#0f172a"/>
+    <text x="58" y="16" text-anchor="middle" fill="#38bdf8" font-family="Inter, sans-serif" font-size="7" font-weight="700">GRIP</text>
+  </g>
+  <text x="500" y="810" text-anchor="middle" fill="#8e929b" font-family="Space Grotesk, sans-serif" font-size="16" letter-spacing="4" opacity="0.68">CASE · DY68 · SLEEVES · CLEANER · POWDER</text>
+</svg>
