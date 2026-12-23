@@ -1,38 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from './env';
 
-const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
-const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
-
-const PLACEHOLDER_TOKENS = [
-  'YOUR_PROJECT_REF',
-  'YOUR_SUPABASE_ANON_KEY',
-  'your-project-id',
-  'your-anon-public-key',
-];
-
-function isPlaceholder(value: string): boolean {
-  if (!value) return true;
-  return PLACEHOLDER_TOKENS.some((token) => value.toLowerCase().includes(token.toLowerCase()));
-}
-
-export const isSupabaseConfigured =
-  !isPlaceholder(rawUrl) &&
-  !isPlaceholder(rawAnonKey) &&
-  /^https:\/\/.+/i.test(rawUrl);
-
-export class SupabaseNotConfiguredError extends Error {
-  readonly code = 'SUPABASE_NOT_CONFIGURED';
-
-  constructor(
-    message = 'Supabase is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local and restart the dev server.'
-  ) {
-    super(message);
-    this.name = 'SupabaseNotConfiguredError';
-  }
-}
+export { isSupabaseConfigured };
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(rawUrl, rawAnonKey, {
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -40,3 +12,12 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
       },
     })
   : null;
+
+export function requireSupabase(): SupabaseClient {
+  if (!supabase) {
+    throw new Error(
+      'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local and restart.'
+    );
+  }
+  return supabase;
+}

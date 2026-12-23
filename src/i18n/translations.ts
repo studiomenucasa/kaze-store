@@ -1,92 +1,77 @@
-import type { Category, CategoryFilter, Locale, OrderStatus, SortOption } from '../types';
-
-export const MOROCCAN_CITIES = [
-  'Casablanca',
-  'Rabat',
-  'Marrakech',
-  'Tangier',
-  'Fes',
-  'Agadir',
-  'Meknes',
-  'Oujda',
-  'Kenitra',
-  'Tetouan',
-  'Salé',
-  'Mohammedia',
-  'El Jadida',
-  'Other',
-] as const;
+import type { Category, GalleryRole, Locale, OrderStatus, SortOption } from '../types';
+import { ENABLE_HOLIDAY_EDITION as HOLIDAY } from '../config/theme';
 
 export interface TranslationDict {
-  brand: {
-    tagline: string;
-    currency: string;
-  };
   nav: {
+    home: string;
+    language: string;
     allCategories: string;
     searchPlaceholder: string;
     searchButton: string;
     searchNoResults: string;
     clearSearch: string;
-    cartPrefix: string;
+    cart: string;
     categoriesBtn: string;
-    bundlesDeals: string;
+    bundles: string;
     newArrivals: string;
     newBadge: string;
     setupPacks: string;
-    trackHelp: string;
+    help: string;
     viewAllGear: string;
-    admin: string;
     close: string;
+    snowOn: string;
+    snowOff: string;
   };
+  announcement: string[];
   categories: Record<Category, string>;
-  carouselCategories: Record<Exclude<CategoryFilter, 'all' | 'bundles' | 'new'>, string>;
-  carousel: {
-    title: string;
-    showAll: string;
-    itemsLabel: string;
-    prev: string;
-    next: string;
+  carousel: { title: string; items: (n: number) => string; prev: string; next: string };
+  hero: {
+    label: string;
+    goTo: (n: number) => string;
+    save: (amount: string) => string;
+    from: (amount: string) => string;
+    slides: Record<'desk' | 'mobile' | 'pro', { title: string; body: string; cta: string }>;
   };
   catalog: {
     titleAll: string;
     titleNew: string;
-    titleMobilePacks: string;
-    titleDeskBundles: string;
-    subtitle: string;
-    itemCount: string;
+    titleSetups: string;
+    products: (n: number) => string;
     sortLabel: string;
     sortOptions: Record<SortOption, string>;
     inStock: string;
     outOfStock: string;
-    colorwaysLabel: string;
+    holidayDeal: string;
+    bundleDeal: string;
+    chooseColor: string;
     addToCart: string;
     added: string;
-    save: string;
+    quickView: string;
+    save: (amount: string) => string;
+    removeFilter: string;
     noProductsTitle: string;
-    noProductsSubtitle: string;
+    noProductsBody: string;
     resetFilters: string;
+    loading: string;
+    offline: string;
+    retry: string;
   };
   drawer: {
     selectColor: string;
+    selectSet: string;
     quantity: string;
+    less: string;
+    more: string;
     addToCart: string;
     buyNow: string;
     includedInBundle: string;
     specifications: string;
     relatedGear: string;
     codNote: string;
-    inStock: string;
-    outOfStock: string;
-    close: string;
+    roles: Record<GalleryRole, string>;
   };
-  help: {
-    title: string;
-    subtitle: string;
-    steps: { title: string; body: string }[];
-    deliveryBadge: string;
-    close: string;
-  };
+  toast: { added: string; viewCart: string; ordered: string };
+  help: { title: string; subtitle: string; steps: { title: string; body: string }[]; close: string };
   cart: {
     title: string;
     checkoutTitle: string;
@@ -98,56 +83,59 @@ export interface TranslationDict {
     shipping: string;
     shippingFree: string;
     total: string;
-    proceedToCheckout: string;
+    checkout: string;
     backToCart: string;
     remove: string;
     form: {
       fullName: string;
       fullNamePlaceholder: string;
       phone: string;
-      phonePlaceholder: string;
+      phoneHint: string;
       city: string;
-      customCityPlaceholder: string;
+      cityPlaceholder: string;
+      cityNoMatch: string;
+      otherCity: string;
+      otherCityPlaceholder: string;
+      etaCasablanca: string;
+      etaNationwide: string;
       address: string;
       addressPlaceholder: string;
-      paymentMethod: string;
       codTitle: string;
       codDesc: string;
-      submitOrder: string;
+      submit: string;
       submitting: string;
       errors: {
-        nameRequired: string;
-        phoneInvalid: string;
-        cityRequired: string;
-        addressRequired: string;
-        submitFailed: string;
-        supabaseNotConfigured: string;
+        name: string;
+        phone: string;
+        city: string;
+        address: string;
+        stock: string;
+        submit: string;
       };
     };
     confirmation: {
-      eyebrow: string;
       headline: string;
       message: string;
-      orderIdLabel: string;
-      copyId: string;
+      orderId: string;
+      copy: string;
       copied: string;
-      summary: string;
-      customerLabel: string;
-      phoneLabel: string;
-      locationLabel: string;
-      paymentLabel: string;
-      codShort: string;
-      totalDue: string;
+      items: string;
+      delivery: string;
+      cod: (amount: string) => string;
       continueShopping: string;
     };
   };
+  trust: { title: string; body: string }[];
   footer: {
     statement: string;
-    categoriesTitle: string;
-    supportTitle: string;
-    deliveryNote: string;
+    categories: string;
+    support: string;
+    supportBody: string;
+    help: string;
+    language: string;
+    season: string;
     rights: string;
-    adminPortal: string;
+    admin: string;
   };
   admin: {
     badge: string;
@@ -195,165 +183,193 @@ export interface TranslationDict {
 
 export const TRANSLATIONS: Record<Locale, TranslationDict> = {
   en: {
-    brand: { tagline: 'Gaming Hardware Store', currency: 'MAD' },
     nav: {
+      home: 'KAZE, back to all gear',
+      language: 'Language',
       allCategories: 'All Categories',
-      searchPlaceholder: 'Search keyboards, coolers, IEMs, colors...',
+      searchPlaceholder: 'Search keyboards, coolers, colors…',
       searchButton: 'Search',
-      searchNoResults: 'No gear matched',
-      clearSearch: 'Clear',
-      cartPrefix: 'Cart:',
+      searchNoResults: 'Nothing matches',
+      clearSearch: 'Clear search',
+      cart: 'Cart',
       categoriesBtn: 'CATEGORIES',
-      bundlesDeals: 'Bundles & Deals',
+      bundles: HOLIDAY ? 'Holiday Bundles' : 'Bundles',
       newArrivals: 'New Arrivals',
       newBadge: 'NEW',
       setupPacks: 'Setup Packs',
-      trackHelp: 'Track / Help',
-      viewAllGear: 'View All Gear',
-      admin: 'Admin',
+      help: 'Delivery / Help',
+      viewAllGear: 'View all gear',
       close: 'Close',
+      snowOn: 'Turn snow on',
+      snowOff: 'Turn snow off',
     },
+    announcement: ['Winter Holiday Edition', 'Free Shipping Promo', 'Cash on Delivery across Morocco'],
     categories: {
       all: 'All Gear',
-      cooling: 'Phone Coolers',
-      audio: 'Gaming IEMs',
-      keyboards: 'Keyboards',
-      mousepads: 'XXL Mousepads',
-      bundles: 'Bundles',
-    },
-    carouselCategories: {
       keyboards: 'Keyboards',
       cooling: 'Phone Coolers',
       audio: 'Gaming IEMs',
       mousepads: 'XXL Mousepads',
-      'mobile-packs': 'Mobile Packs',
-      'desk-bundles': 'Desk Bundles',
+      bundles: 'Bundles & Packs',
     },
     carousel: {
-      title: 'Shop by Category',
-      showAll: 'All Gear',
-      itemsLabel: 'items',
+      title: 'Shop by category',
+      items: (n) => (n === 1 ? '1 product' : `${n} products`),
       prev: 'Previous categories',
       next: 'Next categories',
     },
+    hero: {
+      label: 'Featured gear',
+      goTo: (n) => `Show slide ${n}`,
+      save: (amount) => (HOLIDAY ? `Holiday saving: ${amount}` : `You save ${amount}`),
+      from: (amount) => `From ${amount}`,
+      slides: {
+        desk: {
+          title: 'Your whole desk, in one box',
+          body: 'The Free Wolf K8 keyboard with the XXL mousepad you pick. Pay when it arrives.',
+          cta: HOLIDAY ? 'Shop Holiday Bundles' : 'Shop Bundles',
+        },
+        mobile: {
+          title: 'Everything for mobile ranked',
+          body: 'DY68 cooler, finger sleeves, screen cleaner and powder in a hard carry case.',
+          cta: 'See what’s inside',
+        },
+        pro: {
+          title: 'Cold phone, clear footsteps',
+          body: 'Magnetic coolers with a live temperature display, and wired IEMs with zero delay.',
+          cta: 'Shop Phone Coolers',
+        },
+      },
+    },
     catalog: {
-      titleAll: 'Featured Gaming Gear',
-      titleNew: 'New Arrivals',
-      titleMobilePacks: 'Mobile Packs',
-      titleDeskBundles: 'Desk Setup Bundles',
-      subtitle: 'Tap any color swatch to preview real product editions live. Cash on Delivery across Morocco.',
-      itemCount: 'products',
-      sortLabel: 'Sort by',
+      titleAll: 'All gear',
+      titleNew: 'New arrivals',
+      titleSetups: 'Setup packs',
+      products: (n) => (n === 1 ? '1 product' : `${n} products`),
+      sortLabel: 'Sort',
       sortOptions: {
         featured: 'Featured',
         'price-asc': 'Price: Low to High',
         'price-desc': 'Price: High to Low',
       },
       inStock: 'In Stock',
-      outOfStock: 'Out of Stock',
-      colorwaysLabel: 'editions',
+      outOfStock: 'Sold out',
+      holidayDeal: 'HOLIDAY DEAL',
+      bundleDeal: 'BUNDLE DEAL',
+      chooseColor: 'Color',
       addToCart: 'Add to Cart',
       added: 'Added',
-      save: 'Save',
-      noProductsTitle: 'No matching gear found',
-      noProductsSubtitle: 'Try clearing your search query or switching back to All Gear.',
+      quickView: 'Quick view',
+      save: (amount) => `Save ${amount}`,
+      removeFilter: 'Remove filter',
+      noProductsTitle: 'No gear matches that',
+      noProductsBody: 'Try a shorter word, a color such as “black”, or start again from all gear.',
       resetFilters: 'Reset Filters',
+      loading: 'Loading products',
+      offline: 'Live stock and prices didn’t load. You’re seeing the last known prices.',
+      retry: 'Try again',
     },
     drawer: {
-      selectColor: 'Color / Edition',
+      selectColor: 'Color',
+      selectSet: 'Set',
       quantity: 'Quantity',
+      less: 'One less',
+      more: 'One more',
       addToCart: 'Add to Cart',
       buyNow: 'Buy Now',
-      includedInBundle: 'Included in This Pack',
+      includedInBundle: 'What’s in the pack',
       specifications: 'Specifications',
-      relatedGear: 'Related Gear',
-      codNote: 'Cash on Delivery · Ships across Morocco in 24–48h',
-      inStock: 'In Stock — Ready to Ship',
-      outOfStock: 'Out of Stock',
-      close: 'Close',
+      relatedGear: 'Goes well with',
+      codNote: 'Pay in cash when it arrives. Free delivery across Morocco.',
+      roles: {
+        product: 'Product',
+        combo: 'Combo',
+        keyboard: 'Keyboard',
+        mousepad: 'Mousepad',
+        cooler: 'Cooler',
+        sleeves: 'Sleeves',
+      },
     },
+    toast: { added: 'Added to cart', viewCart: 'View cart', ordered: 'Order placed' },
     help: {
-      title: 'Order Tracking & Help',
-      subtitle: 'Direct Cash on Delivery orders across Morocco — simple, fast, zero DM waiting.',
+      title: 'Delivery and help',
+      subtitle: 'Order here, pay in cash at your door, anywhere in Morocco.',
       steps: [
-        {
-          title: '1. Save Your Order ID',
-          body: 'After placing an order, keep your generated KZ-2026-XXXX code for reference.',
-        },
-        {
-          title: '2. Phone Confirmation',
-          body: 'Our dispatch team calls to confirm your city and delivery slot before shipping.',
-        },
-        {
-          title: '3. Inspect & Pay on Arrival',
-          body: 'Delivery takes 24–48h across major Moroccan cities. Inspect your gear and pay in MAD.',
-        },
+        { title: 'Keep your order number', body: 'You get a code such as KZ-2026-7F3K as soon as you order.' },
+        { title: 'We call to confirm', body: 'We check your city and address by phone before anything ships.' },
+        { title: 'Check it, then pay', body: '24h in Casablanca, 24–48h everywhere else. Look at your gear, then pay in cash.' },
       ],
-      deliveryBadge: 'Free Delivery · Cash on Delivery Only',
       close: 'Got it',
     },
     cart: {
-      title: 'Your Cart',
-      checkoutTitle: 'Direct COD Checkout',
-      confirmationTitle: 'Order Confirmed',
+      title: 'Your cart',
+      checkoutTitle: 'Checkout',
+      confirmationTitle: 'Order placed',
       emptyTitle: 'Your cart is empty',
-      emptySubtitle: 'Browse keyboards, coolers, IEMs, mousepads, or bundles to get started.',
-      browseGear: 'Shop All Gear',
+      emptySubtitle: 'Add a keyboard, a cooler or a full bundle to get started.',
+      browseGear: 'Browse all gear',
       subtotal: 'Subtotal',
       shipping: 'Delivery',
       shippingFree: 'Free',
       total: 'Total',
-      proceedToCheckout: 'Checkout — Cash on Delivery',
+      checkout: 'Checkout, pay on delivery',
       backToCart: 'Back to cart',
       remove: 'Remove',
       form: {
-        fullName: 'Full Name',
-        fullNamePlaceholder: 'e.g. Youssef El Amrani',
-        phone: 'Phone Number',
-        phonePlaceholder: '06 12 34 56 78',
+        fullName: 'Full name',
+        fullNamePlaceholder: 'Youssef El Amrani',
+        phone: 'Mobile number',
+        phoneHint: 'We call this number to confirm your order.',
         city: 'City',
-        customCityPlaceholder: 'Enter your city name',
-        address: 'Delivery Address',
-        addressPlaceholder: 'Neighborhood, street, apartment / landmark',
-        paymentMethod: 'Payment Method',
-        codTitle: 'Cash on Delivery (COD)',
-        codDesc: 'Inspect your package and pay in MAD when it arrives at your door.',
-        submitOrder: 'Place Order',
-        submitting: 'Saving order...',
+        cityPlaceholder: 'Search your city',
+        cityNoMatch: 'Not in the list? Choose “Other city”.',
+        otherCity: 'Other city',
+        otherCityPlaceholder: 'Type your city',
+        etaCasablanca: '24h Casablanca',
+        etaNationwide: '24–48h Nationwide',
+        address: 'Delivery address',
+        addressPlaceholder: 'Neighborhood, street, building or landmark',
+        codTitle: 'Cash on Delivery',
+        codDesc: 'Check your package, then pay in cash at your door.',
+        submit: 'Place Order',
+        submitting: 'Placing your order…',
         errors: {
-          nameRequired: 'Please enter your full name.',
-          phoneInvalid: 'Enter a valid Moroccan phone number (e.g. 0612345678).',
-          cityRequired: 'Please select or enter your city.',
-          addressRequired: 'Please provide a complete delivery address.',
-          submitFailed: 'Could not submit your order right now. Please try again.',
-          supabaseNotConfigured:
-            'Database not connected yet: add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local and restart the server.',
+          name: 'Enter your full name.',
+          phone: 'Enter a Moroccan mobile number: 06…, 07…, +2126… or +2127…',
+          city: 'Choose your city, or “Other city” to type it.',
+          address: 'Add the neighborhood and street so the driver can find you.',
+          stock: 'One item in your cart is sold out. Remove it to continue.',
+          submit: 'Your order wasn’t sent. Check your connection and press Place Order again.',
         },
       },
       confirmation: {
-        eyebrow: 'ORDER SAVED TO SUPABASE',
-        headline: 'Your gear is locked in.',
-        message: 'Our team will confirm your dispatch by phone before shipping. Keep your Order ID handy.',
-        orderIdLabel: 'Order ID',
-        copyId: 'Copy',
+        headline: 'Your order is in',
+        message: 'We’ll call you to confirm before we ship. Keep this number:',
+        orderId: 'Order number',
+        copy: 'Copy',
         copied: 'Copied',
-        summary: 'Delivery Summary',
-        customerLabel: 'Recipient',
-        phoneLabel: 'Phone',
-        locationLabel: 'Address',
-        paymentLabel: 'Payment',
-        codShort: 'Cash on Delivery',
-        totalDue: 'Total Due on Arrival',
+        items: 'Your order',
+        delivery: 'Delivery to',
+        cod: (amount) => `Have ${amount} in cash ready for the driver.`,
         continueShopping: 'Continue Shopping',
       },
     },
+    trust: [
+      { title: 'Cash on Delivery', body: 'Anywhere in Morocco' },
+      { title: 'Fast Shipping', body: '24h Casablanca, 24–48h elsewhere' },
+      { title: 'Quality Tested', body: 'Checked before it leaves' },
+      { title: 'Direct Support', body: 'We call you to confirm' },
+    ],
     footer: {
-      statement: 'Modern gaming hardware & curated desk setups delivered across Morocco with Cash on Delivery.',
-      categoriesTitle: 'Categories',
-      supportTitle: 'Direct Checkout',
-      deliveryNote: '100% on-site orders · No WhatsApp or DM redirects · Free shipping across Morocco.',
-      rights: '© 2026 KAZE Store. All rights reserved.',
-      adminPortal: 'Admin',
+      statement: 'Gaming gear and desk setups, delivered anywhere in Morocco. You pay when it arrives.',
+      categories: 'Categories',
+      support: 'Ordering',
+      supportBody: 'Order on this site and pay in cash at your door. Delivery is free.',
+      help: 'Delivery and help',
+      language: 'Language',
+      season: 'You’re browsing the Winter Holiday Edition.',
+      rights: '© 2026 KAZE. All rights reserved.',
+      admin: 'Admin',
     },
     admin: {
       badge: 'ORDERS CONSOLE',
@@ -406,165 +422,193 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
   },
 
   fr: {
-    brand: { tagline: 'Boutique Gaming', currency: 'MAD' },
     nav: {
+      home: 'KAZE, retour à tout le matériel',
+      language: 'Langue',
       allCategories: 'Toutes catégories',
-      searchPlaceholder: 'Rechercher claviers, coolers, IEMs, couleurs...',
+      searchPlaceholder: 'Clavier, refroidisseur, couleur…',
       searchButton: 'Rechercher',
-      searchNoResults: 'Aucun produit pour',
-      clearSearch: 'Effacer',
-      cartPrefix: 'Panier :',
+      searchNoResults: 'Aucun résultat pour',
+      clearSearch: 'Effacer la recherche',
+      cart: 'Panier',
       categoriesBtn: 'CATÉGORIES',
-      bundlesDeals: 'Packs & Offres',
+      bundles: HOLIDAY ? 'Packs des Fêtes' : 'Packs',
       newArrivals: 'Nouveautés',
       newBadge: 'NEW',
       setupPacks: 'Packs Setup',
-      trackHelp: 'Suivi / Aide',
+      help: 'Livraison / Aide',
       viewAllGear: 'Voir tout',
-      admin: 'Admin',
       close: 'Fermer',
+      snowOn: 'Activer la neige',
+      snowOff: 'Désactiver la neige',
     },
+    announcement: ['Édition Fêtes d’Hiver', 'Livraison offerte', 'Paiement à la livraison au Maroc'],
     categories: {
       all: 'Tout',
-      cooling: 'Refroidisseurs',
-      audio: 'Audio (IEM)',
-      keyboards: 'Claviers',
-      mousepads: 'Tapis XXL',
-      bundles: 'Packs',
-    },
-    carouselCategories: {
       keyboards: 'Claviers',
       cooling: 'Refroidisseurs',
       audio: 'Écouteurs IEM',
       mousepads: 'Tapis XXL',
-      'mobile-packs': 'Packs Mobile',
-      'desk-bundles': 'Packs Bureau',
+      bundles: 'Packs',
     },
     carousel: {
-      title: 'Parcourir par catégorie',
-      showAll: 'Tout voir',
-      itemsLabel: 'articles',
+      title: 'Acheter par catégorie',
+      items: (n) => (n === 1 ? '1 produit' : `${n} produits`),
       prev: 'Catégories précédentes',
       next: 'Catégories suivantes',
     },
+    hero: {
+      label: 'À la une',
+      goTo: (n) => `Afficher la diapositive ${n}`,
+      save: (amount) => (HOLIDAY ? `Offre des fêtes : −${amount}` : `Vous économisez ${amount}`),
+      from: (amount) => `Dès ${amount}`,
+      slides: {
+        desk: {
+          title: 'Tout votre bureau dans une seule boîte',
+          body: 'Le clavier Free Wolf K8 avec le tapis XXL de votre choix. Payez à la réception.',
+          cta: HOLIDAY ? 'Voir les Packs des Fêtes' : 'Voir les Packs',
+        },
+        mobile: {
+          title: 'Tout pour le ranked mobile',
+          body: 'Refroidisseur DY68, doigtiers, nettoyant écran et poudre dans un étui rigide.',
+          cta: 'Voir le contenu',
+        },
+        pro: {
+          title: 'Téléphone au frais, pas bien audibles',
+          body: 'Refroidisseurs magnétiques à affichage de température et IEM filaires sans latence.',
+          cta: 'Voir les Refroidisseurs',
+        },
+      },
+    },
     catalog: {
-      titleAll: 'Gear Gaming en Vedette',
+      titleAll: 'Tout le matériel',
       titleNew: 'Nouveautés',
-      titleMobilePacks: 'Packs Mobile',
-      titleDeskBundles: 'Packs Setup Bureau',
-      subtitle: 'Cliquez sur une couleur pour changer l’édition en direct. Paiement à la livraison au Maroc.',
-      itemCount: 'produits',
+      titleSetups: 'Packs setup',
+      products: (n) => (n === 1 ? '1 produit' : `${n} produits`),
       sortLabel: 'Trier',
       sortOptions: {
         featured: 'Mis en avant',
-        'price-asc': 'Prix : Croissant',
-        'price-desc': 'Prix : Décroissant',
+        'price-asc': 'Prix croissant',
+        'price-desc': 'Prix décroissant',
       },
       inStock: 'En stock',
-      outOfStock: 'Rupture',
-      colorwaysLabel: 'éditions',
+      outOfStock: 'Épuisé',
+      holidayDeal: 'OFFRE FÊTES',
+      bundleDeal: 'OFFRE PACK',
+      chooseColor: 'Couleur',
       addToCart: 'Ajouter',
       added: 'Ajouté',
-      save: '−',
-      noProductsTitle: 'Aucun produit trouvé',
-      noProductsSubtitle: 'Essayez d’effacer votre recherche ou revenez à Tout.',
-      resetFilters: 'Réinitialiser',
+      quickView: 'Aperçu rapide',
+      save: (amount) => `−${amount}`,
+      removeFilter: 'Retirer le filtre',
+      noProductsTitle: 'Aucun produit ne correspond',
+      noProductsBody: 'Essayez un mot plus court, une couleur comme « noir », ou repartez de tout le matériel.',
+      resetFilters: 'Réinitialiser les filtres',
+      loading: 'Chargement des produits',
+      offline: 'Le stock et les prix en direct n’ont pas chargé. Voici les derniers prix connus.',
+      retry: 'Réessayer',
     },
     drawer: {
-      selectColor: 'Couleur / Édition',
+      selectColor: 'Couleur',
+      selectSet: 'Duo',
       quantity: 'Quantité',
+      less: 'Un de moins',
+      more: 'Un de plus',
       addToCart: 'Ajouter au panier',
       buyNow: 'Commander',
-      includedInBundle: 'Inclus dans ce pack',
+      includedInBundle: 'Contenu du pack',
       specifications: 'Caractéristiques',
-      relatedGear: 'Produits similaires',
-      codNote: 'Paiement à la livraison · Expédition au Maroc en 24–48h',
-      inStock: 'En stock — Prêt à expédier',
-      outOfStock: 'Indisponible',
-      close: 'Fermer',
+      relatedGear: 'À associer avec',
+      codNote: 'Payez en espèces à la réception. Livraison offerte partout au Maroc.',
+      roles: {
+        product: 'Produit',
+        combo: 'Pack',
+        keyboard: 'Clavier',
+        mousepad: 'Tapis',
+        cooler: 'Cooler',
+        sleeves: 'Doigtiers',
+      },
     },
+    toast: { added: 'Ajouté au panier', viewCart: 'Voir le panier', ordered: 'Commande envoyée' },
     help: {
-      title: 'Suivi de commande & Aide',
-      subtitle: 'Commande directe à la livraison partout au Maroc — rapide et sans attente DM.',
+      title: 'Livraison et aide',
+      subtitle: 'Commandez ici, payez en espèces chez vous, partout au Maroc.',
       steps: [
-        {
-          title: '1. Conservez votre N° de commande',
-          body: 'Après validation, gardez votre code KZ-2026-XXXX pour le suivi.',
-        },
-        {
-          title: '2. Confirmation téléphonique',
-          body: 'Notre équipe vous appelle pour confirmer la ville et l’adresse avant expédition.',
-        },
-        {
-          title: '3. Vérifiez & Payez à réception',
-          body: 'Livraison en 24–48h au Maroc. Payez en MAD à l’arrivée du colis.',
-        },
+        { title: 'Gardez votre numéro', body: 'Vous recevez un code comme KZ-2026-7F3K dès la commande.' },
+        { title: 'Nous vous appelons', body: 'Nous vérifions votre ville et votre adresse avant l’expédition.' },
+        { title: 'Vérifiez, puis payez', body: '24h à Casablanca, 24–48h ailleurs. Regardez votre colis, puis payez en espèces.' },
       ],
-      deliveryBadge: 'Livraison Gratuite · Paiement à la livraison',
       close: 'Compris',
     },
     cart: {
-      title: 'Votre Panier',
-      checkoutTitle: 'Commande Directe COD',
-      confirmationTitle: 'Commande Confirmée',
+      title: 'Votre panier',
+      checkoutTitle: 'Commande',
+      confirmationTitle: 'Commande envoyée',
       emptyTitle: 'Votre panier est vide',
-      emptySubtitle: 'Choisissez un clavier, refroidisseur, écouteurs IEM ou un pack.',
-      browseGear: 'Voir tout le catalogue',
+      emptySubtitle: 'Ajoutez un clavier, un refroidisseur ou un pack complet pour commencer.',
+      browseGear: 'Voir tout le matériel',
       subtotal: 'Sous-total',
       shipping: 'Livraison',
-      shippingFree: 'Gratuite',
+      shippingFree: 'Offerte',
       total: 'Total',
-      proceedToCheckout: 'Commander — Paiement à la livraison',
+      checkout: 'Commander, payer à la livraison',
       backToCart: 'Retour au panier',
       remove: 'Retirer',
       form: {
         fullName: 'Nom complet',
-        fullNamePlaceholder: 'ex. Youssef El Amrani',
-        phone: 'Téléphone',
-        phonePlaceholder: '06 12 34 56 78',
+        fullNamePlaceholder: 'Youssef El Amrani',
+        phone: 'Numéro de mobile',
+        phoneHint: 'Nous appelons ce numéro pour confirmer la commande.',
         city: 'Ville',
-        customCityPlaceholder: 'Entrez votre ville',
+        cityPlaceholder: 'Cherchez votre ville',
+        cityNoMatch: 'Pas dans la liste ? Choisissez « Autre ville ».',
+        otherCity: 'Autre ville',
+        otherCityPlaceholder: 'Écrivez votre ville',
+        etaCasablanca: '24h Casablanca',
+        etaNationwide: '24–48h partout au Maroc',
         address: 'Adresse de livraison',
-        addressPlaceholder: 'Quartier, rue, immeuble / repère',
-        paymentMethod: 'Mode de paiement',
-        codTitle: 'Paiement à la livraison (COD)',
-        codDesc: 'Vérifiez votre colis et payez en MAD à réception.',
-        submitOrder: 'Valider la commande',
-        submitting: 'Enregistrement...',
+        addressPlaceholder: 'Quartier, rue, immeuble ou point de repère',
+        codTitle: 'Paiement à la livraison',
+        codDesc: 'Vérifiez votre colis, puis payez en espèces à la porte.',
+        submit: 'Valider la commande',
+        submitting: 'Envoi de la commande…',
         errors: {
-          nameRequired: 'Veuillez saisir votre nom complet.',
-          phoneInvalid: 'Entrez un numéro marocain valide (ex. 0612345678).',
-          cityRequired: 'Veuillez sélectionner votre ville.',
-          addressRequired: 'Veuillez indiquer une adresse complète.',
-          submitFailed: 'Impossible d’enregistrer la commande. Réessayez.',
-          supabaseNotConfigured:
-            'Base Supabase non configurée : ajoutez VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY dans .env.local.',
+          name: 'Entrez votre nom complet.',
+          phone: 'Entrez un mobile marocain : 06…, 07…, +2126… ou +2127…',
+          city: 'Choisissez votre ville, ou « Autre ville » pour l’écrire.',
+          address: 'Ajoutez le quartier et la rue pour que le livreur vous trouve.',
+          stock: 'Un article de votre panier est épuisé. Retirez-le pour continuer.',
+          submit: 'La commande n’est pas partie. Vérifiez votre connexion et validez à nouveau.',
         },
       },
       confirmation: {
-        eyebrow: 'COMMANDE ENREGISTRÉE SUR SUPABASE',
-        headline: 'Votre commande est réservée.',
-        message: 'Notre équipe vous contactera par téléphone pour confirmer l’envoi.',
-        orderIdLabel: 'N° de commande',
-        copyId: 'Copier',
+        headline: 'Votre commande est enregistrée',
+        message: 'Nous vous appelons pour confirmer avant l’envoi. Gardez ce numéro :',
+        orderId: 'Numéro de commande',
+        copy: 'Copier',
         copied: 'Copié',
-        summary: 'Récapitulatif livraison',
-        customerLabel: 'Client',
-        phoneLabel: 'Téléphone',
-        locationLabel: 'Adresse',
-        paymentLabel: 'Paiement',
-        codShort: 'Paiement à la livraison',
-        totalDue: 'Total à payer à réception',
-        continueShopping: 'Continuer les achats',
+        items: 'Votre commande',
+        delivery: 'Livraison à',
+        cod: (amount) => `Préparez ${amount} en espèces pour le livreur.`,
+        continueShopping: 'Continuer mes achats',
       },
     },
+    trust: [
+      { title: 'Paiement à la livraison', body: 'Partout au Maroc' },
+      { title: 'Livraison rapide', body: '24h Casablanca, 24–48h ailleurs' },
+      { title: 'Qualité testée', body: 'Vérifié avant l’envoi' },
+      { title: 'Support direct', body: 'Nous vous appelons pour confirmer' },
+    ],
     footer: {
-      statement: 'Matériel gaming moderne et packs bureau livrés partout au Maroc en paiement à la livraison.',
-      categoriesTitle: 'Catégories',
-      supportTitle: 'Commande directe',
-      deliveryNote: '100% sur le site · Aucune redirection WhatsApp/DM · Livraison gratuite.',
-      rights: '© 2026 KAZE Store. Tous droits réservés.',
-      adminPortal: 'Admin',
+      statement: 'Matériel gaming et setups de bureau, livrés partout au Maroc. Vous payez à la réception.',
+      categories: 'Catégories',
+      support: 'Commander',
+      supportBody: 'Commandez sur ce site et payez en espèces chez vous. La livraison est offerte.',
+      help: 'Livraison et aide',
+      language: 'Langue',
+      season: 'Vous parcourez l’Édition Fêtes d’Hiver.',
+      rights: '© 2026 KAZE. Tous droits réservés.',
+      admin: 'Admin',
     },
     admin: {
       badge: 'CONSOLE COMMANDES',
@@ -617,54 +661,69 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
   },
 
   ar: {
-    brand: { tagline: 'متجر معدات الألعاب', currency: 'درهم' },
     nav: {
-      allCategories: 'جميع الفئات',
-      searchPlaceholder: 'ابحث عن كيبورد، مبرد، سماعات، ألوان...',
+      home: 'KAZE، العودة إلى كل المنتجات',
+      language: 'اللغة',
+      allCategories: 'كل الفئات',
+      searchPlaceholder: 'ابحث عن كيبورد، مبرد، لون…',
       searchButton: 'بحث',
       searchNoResults: 'لا توجد نتائج لـ',
-      clearSearch: 'مسح',
-      cartPrefix: 'السلة:',
+      clearSearch: 'مسح البحث',
+      cart: 'السلة',
       categoriesBtn: 'الفئات',
-      bundlesDeals: 'الباقات والعروض',
+      bundles: HOLIDAY ? 'باقات الأعياد' : 'الباقات',
       newArrivals: 'وصل حديثاً',
       newBadge: 'جديد',
-      setupPacks: 'باقات السيتاب',
-      trackHelp: 'التتبع والمساعدة',
-      viewAllGear: 'عرض جميع المنتجات',
-      admin: 'الإدارة',
+      setupPacks: 'باقات المكتب',
+      help: 'التوصيل / المساعدة',
+      viewAllGear: 'عرض كل المنتجات',
       close: 'إغلاق',
+      snowOn: 'تشغيل الثلج',
+      snowOff: 'إيقاف الثلج',
     },
+    announcement: ['إصدار أعياد الشتاء', 'توصيل مجاني', 'الدفع عند الاستلام في كل المغرب'],
     categories: {
-      all: 'جميع المعدات',
+      all: 'كل المنتجات',
+      keyboards: 'كيبوردات',
       cooling: 'مبردات الهاتف',
       audio: 'سماعات IEM',
-      keyboards: 'الكيبوردات',
       mousepads: 'ماوس باد XXL',
       bundles: 'الباقات',
     },
-    carouselCategories: {
-      keyboards: 'الكيبوردات',
-      cooling: 'مبردات الهاتف',
-      audio: 'سماعات IEM',
-      mousepads: 'ماوس باد XXL',
-      'mobile-packs': 'باقات الهاتف',
-      'desk-bundles': 'باقات المكتب',
-    },
     carousel: {
-      title: 'تصفح حسب الفئة',
-      showAll: 'عرض الكل',
-      itemsLabel: 'منتجات',
+      title: 'تسوّق حسب الفئة',
+      items: (n) => (n === 1 ? 'منتج واحد' : n === 2 ? 'منتجان' : `${n} منتجات`),
       prev: 'الفئات السابقة',
       next: 'الفئات التالية',
     },
+    hero: {
+      label: 'منتجات مختارة',
+      goTo: (n) => `عرض الشريحة ${n}`,
+      save: (amount) => (HOLIDAY ? `تخفيض الأعياد: ${amount}` : `توفّر ${amount}`),
+      from: (amount) => `ابتداءً من ${amount}`,
+      slides: {
+        desk: {
+          title: 'مكتبك كاملاً في علبة واحدة',
+          body: 'كيبورد Free Wolf K8 مع ماوس باد XXL من اختيارك. ادفع عند الاستلام.',
+          cta: HOLIDAY ? 'تسوّق باقات الأعياد' : 'تسوّق الباقات',
+        },
+        mobile: {
+          title: 'كل ما تحتاجه لألعاب الهاتف',
+          body: 'مبرد DY68، أغطية أصابع، منظف شاشة وبودرة داخل حافظة صلبة.',
+          cta: 'شاهد المحتوى',
+        },
+        pro: {
+          title: 'هاتف بارد وخطوات واضحة',
+          body: 'مبردات مغناطيسية بشاشة حرارة مباشرة، وسماعات سلكية بدون تأخير.',
+          cta: 'تسوّق المبردات',
+        },
+      },
+    },
     catalog: {
-      titleAll: 'معدات الألعاب المميزة',
+      titleAll: 'كل المنتجات',
       titleNew: 'وصل حديثاً',
-      titleMobilePacks: 'باقات الهاتف',
-      titleDeskBundles: 'باقات المكتب',
-      subtitle: 'اضغط على أي لون لمعاينة الصورة الحقيقية فوراً. الدفع عند الاستلام بجميع مدن المغرب.',
-      itemCount: 'منتجات',
+      titleSetups: 'باقات المكتب',
+      products: (n) => (n === 1 ? 'منتج واحد' : n === 2 ? 'منتجان' : `${n} منتجات`),
       sortLabel: 'ترتيب',
       sortOptions: {
         featured: 'المميزة',
@@ -672,110 +731,123 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         'price-desc': 'السعر: من الأعلى للأقل',
       },
       inStock: 'متوفر',
-      outOfStock: 'نفدت الكمية',
-      colorwaysLabel: 'إصدارات',
+      outOfStock: 'نفد',
+      holidayDeal: 'عرض الأعياد',
+      bundleDeal: 'عرض الباقة',
+      chooseColor: 'اللون',
       addToCart: 'أضف للسلة',
       added: 'تمت الإضافة',
-      save: 'وفر',
-      noProductsTitle: 'لا توجد منتجات مطابقة',
-      noProductsSubtitle: 'جرّب مسح البحث أو العودة إلى جميع المعدات.',
+      quickView: 'عرض سريع',
+      save: (amount) => `وفّر ${amount}`,
+      removeFilter: 'إزالة الفلتر',
+      noProductsTitle: 'لا يوجد منتج مطابق',
+      noProductsBody: 'جرّب كلمة أقصر، أو لوناً مثل «أسود»، أو ابدأ من كل المنتجات.',
       resetFilters: 'إعادة ضبط الفلاتر',
+      loading: 'جاري تحميل المنتجات',
+      offline: 'لم يتم تحميل المخزون والأسعار المباشرة. هذه آخر الأسعار المعروفة.',
+      retry: 'أعد المحاولة',
     },
     drawer: {
-      selectColor: 'اللون / الإصدار',
+      selectColor: 'اللون',
+      selectSet: 'التشكيلة',
       quantity: 'الكمية',
+      less: 'إنقاص واحد',
+      more: 'إضافة واحد',
       addToCart: 'أضف إلى السلة',
       buyNow: 'اشترِ الآن',
-      includedInBundle: 'محتويات هذه الباقة',
-      specifications: 'المواصفات التقنية',
-      relatedGear: 'منتجات مشابهة',
-      codNote: 'الدفع عند الاستلام · توصيل خلال 24–48 ساعة بالمغرب',
-      inStock: 'متوفر — جاهز للشحن',
-      outOfStock: 'غير متوفر حالياً',
-      close: 'إغلاق',
+      includedInBundle: 'محتويات الباقة',
+      specifications: 'المواصفات',
+      relatedGear: 'يناسبه أيضاً',
+      codNote: 'ادفع نقداً عند الاستلام. التوصيل مجاني في كل المغرب.',
+      roles: {
+        product: 'المنتج',
+        combo: 'الباقة',
+        keyboard: 'كيبورد',
+        mousepad: 'ماوس باد',
+        cooler: 'المبرد',
+        sleeves: 'أغطية',
+      },
     },
+    toast: { added: 'أضيف إلى السلة', viewCart: 'عرض السلة', ordered: 'تم إرسال الطلب' },
     help: {
-      title: 'تتبع الطلب والمساعدة',
-      subtitle: 'طلب مباشر مع الدفع عند الاستلام في جميع مدن المغرب — بدون انتظار رسائل.',
+      title: 'التوصيل والمساعدة',
+      subtitle: 'اطلب من هنا وادفع نقداً عند باب منزلك، في أي مدينة بالمغرب.',
       steps: [
-        {
-          title: '1. احتفظ برقم الطلب',
-          body: 'بعد إرسال الطلب ستحصل على رمز KZ-2026-XXXX لتتبعه بسهولة.',
-        },
-        {
-          title: '2. تأكيد هاتفي سريع',
-          body: 'يتصل بك فريقنا لتأكيد المدينة والعنوان قبل إرسال الطلب.',
-        },
-        {
-          title: '3. الفحص والدفع عند الاستلام',
-          body: 'التوصيل خلال 24–48 ساعة بالمغرب. افحص طلبك وادفع نقداً بالدرهم.',
-        },
+        { title: 'احتفظ برقم طلبك', body: 'تحصل على رمز مثل KZ-2026-7F3K فور إرسال الطلب.' },
+        { title: 'نتصل بك للتأكيد', body: 'نراجع معك المدينة والعنوان بالهاتف قبل الشحن.' },
+        { title: 'افحص ثم ادفع', body: '24 ساعة في الدار البيضاء و24–48 ساعة في باقي المدن. افحص طلبك ثم ادفع نقداً.' },
       ],
-      deliveryBadge: 'توصيل مجاني · الدفع عند الاستلام فقط',
       close: 'فهمت',
     },
     cart: {
-      title: 'سلة التسوق',
-      checkoutTitle: 'إتمام الطلب عند الاستلام',
-      confirmationTitle: 'تم تأكيد الطلب',
-      emptyTitle: 'سلتك فارغة حالياً',
-      emptySubtitle: 'تصفح الكيبوردات والمبردات والسماعات والباقات للبدء.',
-      browseGear: 'تصفح جميع المعدات',
+      title: 'سلتك',
+      checkoutTitle: 'إتمام الطلب',
+      confirmationTitle: 'تم إرسال الطلب',
+      emptyTitle: 'سلتك فارغة',
+      emptySubtitle: 'أضف كيبورد أو مبرداً أو باقة كاملة للبدء.',
+      browseGear: 'تصفّح كل المنتجات',
       subtotal: 'المجموع الفرعي',
       shipping: 'التوصيل',
       shippingFree: 'مجاني',
       total: 'الإجمالي',
-      proceedToCheckout: 'إتمام الطلب — الدفع عند الاستلام',
-      backToCart: 'العودة للسلة',
+      checkout: 'إتمام الطلب والدفع عند الاستلام',
+      backToCart: 'العودة إلى السلة',
       remove: 'حذف',
       form: {
         fullName: 'الاسم الكامل',
-        fullNamePlaceholder: 'مثال: يوسف العمراني',
-        phone: 'رقم الهاتف',
-        phonePlaceholder: '06 12 34 56 78',
+        fullNamePlaceholder: 'يوسف العمراني',
+        phone: 'رقم الهاتف المحمول',
+        phoneHint: 'سنتصل بهذا الرقم لتأكيد طلبك.',
         city: 'المدينة',
-        customCityPlaceholder: 'أدخل اسم المدينة',
+        cityPlaceholder: 'ابحث عن مدينتك',
+        cityNoMatch: 'ليست في القائمة؟ اختر «مدينة أخرى».',
+        otherCity: 'مدينة أخرى',
+        otherCityPlaceholder: 'اكتب اسم مدينتك',
+        etaCasablanca: '24 ساعة الدار البيضاء',
+        etaNationwide: '24–48 ساعة باقي المدن',
         address: 'عنوان التوصيل',
-        addressPlaceholder: 'الحي، الشارع، رقم العمارة أو معلم قريب',
-        paymentMethod: 'طريقة الدفع',
-        codTitle: 'الدفع عند الاستلام (COD)',
-        codDesc: 'افحص طلبك وادفع بالدرهم نقداً عند وصول المندوب إليك.',
-        submitOrder: 'تأكيد الطلب',
-        submitting: 'جاري تسجيل الطلب...',
+        addressPlaceholder: 'الحي، الشارع، العمارة أو معلم قريب',
+        codTitle: 'الدفع عند الاستلام',
+        codDesc: 'افحص طلبك ثم ادفع نقداً عند الباب.',
+        submit: 'تأكيد الطلب',
+        submitting: 'جاري إرسال الطلب…',
         errors: {
-          nameRequired: 'يرجى إدخال الاسم الكامل.',
-          phoneInvalid: 'يرجى إدخال رقم هاتف مغربي صحيح (مثال: 0612345678).',
-          cityRequired: 'يرجى اختيار أو كتابة المدينة.',
-          addressRequired: 'يرجى إدخال عنوان التوصيل بالكامل.',
-          submitFailed: 'تعذر تسجيل الطلب حالياً. يرجى المحاولة مجدداً.',
-          supabaseNotConfigured:
-            'قاعدة بيانات Supabase غير متصلة بعد: أضف VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY في .env.local.',
+          name: 'أدخل اسمك الكامل.',
+          phone: 'أدخل رقم محمول مغربي يبدأ بـ 06 أو 07 أو \u2066+2126\u2069 أو \u2066+2127\u2069.',
+          city: 'اختر مدينتك، أو «مدينة أخرى» لكتابتها.',
+          address: 'أضف الحي والشارع حتى يجدك الموزع.',
+          stock: 'أحد منتجات سلتك نفد. احذفه للمتابعة.',
+          submit: 'لم يُرسل طلبك. تحقق من الاتصال ثم اضغط تأكيد الطلب مجدداً.',
         },
       },
       confirmation: {
-        eyebrow: 'تم حفظ الطلب في Supabase',
-        headline: 'تم حجز طلبك بنجاح.',
-        message: 'سيتصل بك فريقنا هاتفياً لتأكيد الشحن. احتفظ برقم الطلب للمتابعة.',
-        orderIdLabel: 'رقم الطلب',
-        copyId: 'نسخ',
+        headline: 'تم تسجيل طلبك',
+        message: 'سنتصل بك للتأكيد قبل الشحن. احتفظ بهذا الرقم:',
+        orderId: 'رقم الطلب',
+        copy: 'نسخ',
         copied: 'تم النسخ',
-        summary: 'ملخص التوصيل',
-        customerLabel: 'المستلم',
-        phoneLabel: 'الهاتف',
-        locationLabel: 'العنوان',
-        paymentLabel: 'الدفع',
-        codShort: 'الدفع عند الاستلام',
-        totalDue: 'المبلغ المطلوب عند الاستلام',
+        items: 'طلبك',
+        delivery: 'التوصيل إلى',
+        cod: (amount) => `جهّز ${amount} نقداً للموزع.`,
         continueShopping: 'متابعة التسوق',
       },
     },
+    trust: [
+      { title: 'الدفع عند الاستلام', body: 'في كل مدن المغرب' },
+      { title: 'توصيل سريع', body: '24 ساعة الدار البيضاء، 24–48 ساعة لغيرها' },
+      { title: 'جودة مجرّبة', body: 'نفحص المنتج قبل إرساله' },
+      { title: 'دعم مباشر', body: 'نتصل بك للتأكيد' },
+    ],
     footer: {
-      statement: 'معدات ألعاب عصرية وباقات مكتب متكاملة مع توصيل لجميع مدن المغرب والدفع عند الاستلام.',
-      categoriesTitle: 'الفئات',
-      supportTitle: 'الطلب المباشر',
-      deliveryNote: 'طلب مباشر داخل الموقع · بدون تحويل للرسائل · توصيل مجاني بالمغرب.',
-      rights: '© 2026 KAZE Store. جميع الحقوق محفوظة.',
-      adminPortal: 'الإدارة',
+      statement: 'معدات ألعاب وتجهيزات مكتب تصلك أينما كنت في المغرب. تدفع عند الاستلام.',
+      categories: 'الفئات',
+      support: 'الطلب',
+      supportBody: 'اطلب من هذا الموقع وادفع نقداً عند باب منزلك. التوصيل مجاني.',
+      help: 'التوصيل والمساعدة',
+      language: 'اللغة',
+      season: 'أنت تتصفح إصدار أعياد الشتاء.',
+      rights: '© 2026 KAZE. جميع الحقوق محفوظة.',
+      admin: 'الإدارة',
     },
     admin: {
       badge: 'لوحة الطلبات',

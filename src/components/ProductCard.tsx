@@ -1,200 +1,189 @@
-import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ShoppingCart } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import React, { memo, useEffect, useRef, useState } from 'react';
+import { Check, Eye, ShoppingCart } from 'lucide-react';
+import { ENABLE_HOLIDAY_EDITION } from '../config/theme';
+import { useCartActions } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
+import { formatPrice, formatSaving, savingsOf } from '../lib/format';
+import { notifyAdded } from '../lib/toasts';
 import type { Product } from '../types';
+import { preloadImage, ProductImage } from './ProductImage';
+import { FrostCorner } from './SeasonArt';
+import { Swatch } from './Swatch';
 
 interface ProductCardProps {
   product: Product;
-  onOpenDetails: (product: Product, variantId: string) => void;
-  index?: number;
+  /** Variant to start on, e.g. the color that matched the search. */
+  initialVariantId?: string;
+  /** Bundles get a double-width card in the default view. */
+  wide?: boolean;
+  eager?: boolean;
+  onOpen: (productId: string, variantId: string) => void;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({
-  product,
-  onOpenDetails,
-  index = 0,
-}) => {
+const ProductCardBase: React.FC<ProductCardProps> = ({ product, initialVariantId, wide, eager, onOpen }) => {
   const { locale, t } = useLanguage();
-  const { addItem } = useCart();
+  const { addItem, openDrawer } = useCartActions();
+  const [variantId, setVariantId] = useState(initialVariantId ?? product.variants[0].id);
+  const [added, setAdded] = useState(false);
+  const timer = useRef(0);
+  const warmed = useRef(false);
 
-  const [selectedVariantId, setSelectedVariantId] = useState(product.variants[0]?.id);
-  const [justAdded, setJustAdded] = useState(false);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const activeVariant =
-    product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
+  // The one source for this card's picture, label and price, and for what the
+  // drawer opens on.
+  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
+  const image = variant.gallery[0].src;
+  const saving = savingsOf(variant);
 
-  const savings =
-    activeVariant.compareAtMad && activeVariant.compareAtMad > activeVariant.priceMad
-      ? activeVariant.compareAtMad - activeVariant.priceMad
-      : 0;
+  const warmUp = () => {
+    if (warmed.current) return;
+    warmed.current = true;
+    product.variants.forEach((v) => preloadImage(v.gallery[0].src));
+  };
 
-  const handleQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    addItem(product, activeVariant, 1, false);
-    setJustAdded(true);
-    window.setTimeout(() => setJustAdded(false), 1250);
+  const add = () => {
+    addItem(product.id, variant.id);
+    notifyAdded({ product, variant, locale, t, onViewCart: () => openDrawer('cart') });
+    setAdded(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setAdded(false), 1400);
   };
 
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.97 }}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.28, delay: Math.min(index * 0.035, 0.18), ease: [0.22, 1, 0.36, 1] }}
-      className="h-full"
+    <article
+      data-product={product.id}
+      data-variant={variant.id}
+      onPointerEnter={warmUp}
+      onTouchStart={warmUp}
+      className={`group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-[box-shadow,border-color] duration-200 hover:border-ice hover:shadow-lift ${
+        wide ? 'col-span-2 sm:flex-row' : ''
+      }`}
     >
       <div
-        onClick={() => onOpenDetails(product, activeVariant.id)}
-        className="group retail-shadow flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white transition-all duration-200 hover:border-[#10B981]/60 hover:shadow-[0_14px_34px_rgba(15,23,42,0.09)]"
+        className={`relative aspect-square w-full shrink-0 overflow-hidden bg-surface ${
+          wide ? 'max-sm:aspect-[4/3] sm:w-1/2 sm:self-center' : ''
+        }`}
       >
-        {/* Fixed 1:1 Studio White Image Container with Non-Overlapping Corner Badges */}
-        <div className="relative aspect-square w-full overflow-hidden border-b border-[#F1F5F9] bg-white">
-          {/* Corner Badge Strip (z-20, dedicated top band so badges NEVER overlap product photo) */}
-          <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                activeVariant.inStock
-                  ? 'bg-[#ECFDF5] text-[#047857]'
-                  : 'bg-[#FEE2E2] text-[#B91C1C]'
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  activeVariant.inStock ? 'bg-[#10B981]' : 'bg-[#EF4444]'
-                }`}
-              />
-              {activeVariant.inStock ? t.catalog.inStock : t.catalog.outOfStock}
-            </span>
-
-            <div className="flex items-center gap-1.5">
-              {product.isNew && (
-                <span className="rounded-full bg-[#EF4444] px-2 py-0.5 text-[9px] font-bold tracking-wider text-white">
-                  {t.nav.newBadge}
-                </span>
-              )}
-              {savings > 0 && (
-                <span className="rounded-full bg-[#0F172A] px-2.5 py-0.5 text-[10px] font-bold text-white tabular-nums">
-                  −{savings} {t.brand.currency}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Real Product Cutout with Safe Top Clearance */}
-          <div className="relative z-10 h-full w-full px-5 pt-11 pb-5">
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={activeVariant.image}
-                src={activeVariant.image}
-                alt={`${product.name[locale]} — ${activeVariant.label[locale]}`}
-                initial={{ opacity: 0.3, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0.3, scale: 1.02 }}
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                loading="lazy"
-                className="product-img-crisp h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.04]"
-              />
-            </AnimatePresence>
-          </div>
+        <div className="h-full w-full p-3 pt-7 transition-transform duration-300 ease-out group-hover:scale-[1.03] sm:p-4 sm:pt-7">
+          <ProductImage
+            src={image}
+            alt={`${product.name[locale]}, ${variant.label[locale]}`}
+            sizes={wide ? '(max-width: 639px) 70vw, 300px' : '(max-width: 767px) 45vw, 290px'}
+            eager={eager}
+          />
         </div>
 
-        {/* Details Body */}
-        <div className="flex flex-1 flex-col p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#10B981]">
-              {t.categories[product.category]}
-            </span>
-            <span className="text-[11px] font-medium text-[#64748B] tabular-nums">
-              {product.variants.length} {t.catalog.colorwaysLabel}
-            </span>
+        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-10 flex items-start justify-between gap-2 sm:inset-x-3 sm:top-3">
+          <span
+            className={`inline-flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap ${
+              variant.inStock ? 'text-evergreen' : 'text-berry'
+            }`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            {variant.inStock ? t.catalog.inStock : t.catalog.outOfStock}
+          </span>
+          {saving > 0 && (
+            <bdi className="rounded-[6px] bg-berry px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-white tabular-nums">
+              {formatSaving(saving, locale)}
+            </bdi>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onOpen(product.id, variant.id)}
+          aria-label={`${t.catalog.quickView}: ${product.name[locale]}`}
+          className="absolute end-3 bottom-3 z-20 hidden h-9 w-9 place-items-center rounded-full border border-line bg-surface text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:text-action-deep md:grid"
+        >
+          <Eye className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className={`flex min-w-0 flex-1 flex-col p-3 pt-1 ${wide ? 'sm:py-5 sm:ps-1 sm:pe-5' : 'sm:p-4 sm:pt-1'}`}>
+        {wide && (
+          <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-evergreen">
+            <span aria-hidden className="h-px w-5 bg-gold" />
+            {ENABLE_HOLIDAY_EDITION ? t.catalog.holidayDeal : t.catalog.bundleDeal}
+          </p>
+        )}
+        <h3 className={`leading-snug font-bold rtl:leading-normal ${wide ? 'text-lg' : 'text-sm sm:text-[15px]'}`}>
+          {/* The title is the link; it stretches over the whole card. */}
+          <button
+            type="button"
+            onClick={() => onOpen(product.id, variant.id)}
+            className="text-start after:absolute after:inset-0 after:z-[1] after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-action"
+          >
+            <span className="line-clamp-2">{product.name[locale]}</span>
+          </button>
+        </h3>
+
+        {wide && product.bundleIncludes && (
+          <ul className="mt-2.5 space-y-1.5 text-[13px] text-muted">
+            {product.bundleIncludes.slice(0, 4).map((item) => (
+              <li key={item.en} className="flex gap-2">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" aria-hidden />
+                <span className="line-clamp-1">{item[locale]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="relative z-10 mt-2 w-fit max-w-full">
+          <div role="group" aria-label={t.catalog.chooseColor} className="-ms-1 flex">
+            {product.variants.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                data-swatch={v.id}
+                onClick={() => setVariantId(v.id)}
+                aria-pressed={v.id === variant.id}
+                aria-label={v.label[locale]}
+                title={v.label[locale]}
+                className="grid h-8 w-8 place-items-center rounded-full"
+              >
+                <Swatch
+                  colors={v.swatchColors}
+                  className={`h-5 w-5 outline-2 outline-offset-2 ${
+                    v.id === variant.id ? 'outline-action' : 'outline-transparent'
+                  }`}
+                />
+              </button>
+            ))}
           </div>
+          <p className="truncate text-xs text-muted">{variant.label[locale]}</p>
+        </div>
 
-          <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-[#0F172A]">
-            {product.name[locale]}
-          </h3>
-
-          {/* Inline Colorway Swatches */}
-          <div className="mt-3" onClick={(e) => e.stopPropagation()}>
-            <div className="flex flex-wrap items-center gap-2">
-              {product.variants.map((variant) => {
-                const selected = variant.id === activeVariant.id;
-                return (
-                  <button
-                    key={variant.id}
-                    type="button"
-                    onClick={() => setSelectedVariantId(variant.id)}
-                    title={variant.label[locale]}
-                    aria-label={variant.label[locale]}
-                    aria-pressed={selected}
-                    className={`relative h-6 w-6 rounded-full p-0.5 transition-all cursor-pointer ${
-                      selected
-                        ? 'ring-2 ring-[#10B981] ring-offset-2 ring-offset-white'
-                        : 'border border-[#CBD5E1] hover:border-[#64748B]'
-                    }`}
-                  >
-                    <span
-                      className="block h-full w-full rounded-full"
-                      style={{
-                        background: `linear-gradient(135deg, ${variant.swatchColors[0]} 50%, ${variant.swatchColors[1]} 50%)`,
-                      }}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-2 truncate text-xs font-medium text-[#64748B]">
-              {activeVariant.label[locale]}
-            </p>
-          </div>
-
-          {/* Price & Solid Emerald Quick-Add */}
-          <div className="mt-auto flex items-end justify-between gap-2 pt-4">
-            <div>
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-bold text-[#0F172A] tabular-nums">
-                  {activeVariant.priceMad}
-                </span>
-                <span className="text-[11px] font-semibold text-[#64748B]">
-                  {t.brand.currency}
-                </span>
-              </div>
-              {activeVariant.compareAtMad && (
-                <p className="text-[11px] text-[#94A3B8] line-through tabular-nums">
-                  {activeVariant.compareAtMad} {t.brand.currency}
-                </p>
-              )}
-            </div>
-
-            <motion.button
-              type="button"
-              onClick={handleQuickAdd}
-              disabled={!activeVariant.inStock}
-              whileTap={{ scale: 0.94 }}
-              className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-white transition-colors cursor-pointer ${
-                justAdded
-                  ? 'bg-[#059669]'
-                  : 'bg-[#10B981] hover:bg-[#059669]'
-              }`}
-            >
-              {justAdded ? (
-                <>
-                  <Check className="h-3.5 w-3.5" />
-                  <span>{t.catalog.added}</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingCart className="h-3.5 w-3.5" />
-                  <span>{t.catalog.addToCart}</span>
-                </>
-              )}
-            </motion.button>
-          </div>
+        <div
+          className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-2.5 pt-3"
+        >
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <bdi className="font-display text-lg leading-tight font-bold tabular-nums sm:text-xl">
+              {formatPrice(variant.priceMad, locale)}
+            </bdi>
+            {saving > 0 && (
+              <bdi className="text-xs text-muted line-through tabular-nums">{variant.compareAtMad}</bdi>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={add}
+            disabled={!variant.inStock}
+            className={`relative z-10 inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] px-3.5 text-[13px] font-semibold whitespace-nowrap text-white transition-colors disabled:bg-ice max-sm:w-full ${
+              added ? 'bg-evergreen' : 'bg-action hover:bg-action-deep'
+            }`}
+          >
+            {added ? <Check className="h-4 w-4" aria-hidden /> : <ShoppingCart className="h-4 w-4" aria-hidden />}
+            {!variant.inStock ? t.catalog.outOfStock : added ? t.catalog.added : t.catalog.addToCart}
+          </button>
         </div>
       </div>
-    </motion.article>
+
+      {wide && ENABLE_HOLIDAY_EDITION && (
+        <FrostCorner className="end-0 bottom-0 h-16 w-16 rotate-180 text-ice/60 rtl:rotate-90" />
+      )}
+    </article>
   );
 };
+
+export const ProductCard = memo(ProductCardBase);

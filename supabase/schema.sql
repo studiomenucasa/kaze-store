@@ -261,11 +261,11 @@ values
     'ترقية فورية لمكتب الألعاب تجمع بين كيبورد Free Wolf K8 الميكانيكي واختيارك من ماوس باد XXL بمقاس 800×300 مم.',
     590,
     650,
-    '/products/bundle-desk-setup.webp',
+    '/products/bundle-k8-blueberry-topo-white.webp',
     '[
-      {"id":"desk-blueberry-white","label_en":"K8 Blueberry + Topo White","label_fr":"K8 Blueberry + Topo Blanc","label_ar":"K8 بلوبيري + طوبوغرافي أبيض","shortTag":"Blueberry + White","swatchColors":["#1E3A5F","#E2E8F0"],"priceMad":590,"image":"/products/bundle-desk-setup.webp","inStock":true},
-      {"id":"desk-black-topo","label_en":"K8 Matte Black + Topo Black","label_fr":"K8 Noir Mat + Topo Noir","label_ar":"K8 أسود + طوبوغرافي أسود","shortTag":"Black + Black","swatchColors":["#181B22","#475569"],"priceMad":590,"image":"/products/k8-matte-black.webp","inStock":true},
-      {"id":"desk-black-anime","label_en":"K8 Matte Black + Anime Blue-Eyes","label_fr":"K8 Noir Mat + Anime Blue-Eyes","label_ar":"K8 أسود + أنمي Blue-Eyes","shortTag":"Black + Anime","swatchColors":["#0F172A","#38BDF8"],"priceMad":610,"image":"/products/mousepad-anime-blue-eyes.webp","inStock":true}
+      {"id":"desk-blueberry-white","label_en":"K8 Blueberry + Topo White","label_fr":"K8 Blueberry + Topo Blanc","label_ar":"K8 بلوبيري + طوبوغرافي أبيض","shortTag":"Blueberry + White","swatchColors":["#1E3A5F","#E2E8F0"],"priceMad":590,"image":"/products/bundle-k8-blueberry-topo-white.webp","inStock":true},
+      {"id":"desk-black-topo","label_en":"K8 Matte Black + Topo Black","label_fr":"K8 Noir Mat + Topo Noir","label_ar":"K8 أسود + طوبوغرافي أسود","shortTag":"Black + Black","swatchColors":["#181B22","#475569"],"priceMad":590,"image":"/products/bundle-k8-black-topo-black.webp","inStock":true},
+      {"id":"desk-black-anime","label_en":"K8 Matte Black + Anime Blue-Eyes","label_fr":"K8 Noir Mat + Anime Blue-Eyes","label_ar":"K8 أسود + أنمي Blue-Eyes","shortTag":"Black + Anime","swatchColors":["#0F172A","#38BDF8"],"priceMad":610,"image":"/products/bundle-k8-black-anime.webp","inStock":true}
     ]'::jsonb,
     '["Best Value","K8 + XXL Mat","Save 60 MAD","Matched Style"]'::jsonb,
     false, true, true, 6

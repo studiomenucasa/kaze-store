@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { motion } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import {
   AlertCircle,
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
 import { Link } from 'react-router-dom';
 import { KazeLogo } from '../components/KazeLogo';
 import { useLanguage } from '../context/LanguageContext';
+import { formatPrice } from '../lib/format';
 import { fetchOrders, updateOrderStatus } from '../lib/ordersService';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Locale, OrderRecord, OrderStatus } from '../types';
@@ -23,9 +24,9 @@ const STATUS_OPTIONS: OrderStatus[] = ['Pending', 'Confirmed', 'Shipped', 'Deliv
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
   Pending: 'border-amber-300 bg-amber-50 text-amber-800',
-  Confirmed: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+  Confirmed: 'border-action/30 bg-action/8 text-action-deep',
   Shipped: 'border-blue-200 bg-blue-50 text-blue-700',
-  Delivered: 'border-slate-300 bg-slate-100 text-[#0F172A]',
+  Delivered: 'border-slate-300 bg-slate-100 text-ink',
 };
 
 export const AdminPage: React.FC = () => {
@@ -179,8 +180,8 @@ export const AdminPage: React.FC = () => {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F5F7FA] text-[#64748B]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#10B981]" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-mist text-muted">
+        <Loader2 className="h-6 w-6 animate-spin text-action" />
         <p className="mt-3 text-sm">{t.admin.checkingSession}</p>
       </div>
     );
@@ -188,17 +189,17 @@ export const AdminPage: React.FC = () => {
 
   if (!session) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F5F7FA] px-4 py-12 text-[#0F172A]">
-        <motion.div
+      <div className="flex min-h-screen flex-col items-center justify-center bg-mist px-4 py-12 text-ink">
+        <m.div
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.3 }}
-          className="retail-shadow w-full max-w-md rounded-3xl border border-[#E2E8F0] bg-white p-7 sm:p-9"
+          className="shadow-card w-full max-w-md rounded-3xl border border-line bg-white p-7 sm:p-9"
         >
           <div className="flex items-center justify-between">
             <KazeLogo />
             <div
-              className="inline-flex items-center gap-0.5 rounded-lg border border-[#E2E8F0] bg-[#F5F7FA] p-0.5"
+              className="inline-flex items-center gap-0.5 rounded-lg border border-line bg-mist p-0.5"
               dir="ltr"
             >
               {(['en', 'fr', 'ar'] as Locale[]).map((code) => (
@@ -207,7 +208,7 @@ export const AdminPage: React.FC = () => {
                   type="button"
                   onClick={() => setLocale(code)}
                   className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase cursor-pointer ${
-                    locale === code ? 'bg-[#0F172A] text-white' : 'text-[#64748B]'
+                    locale === code ? 'bg-ink text-white' : 'text-muted'
                   }`}
                 >
                   {code}
@@ -216,13 +217,13 @@ export const AdminPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-7 inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-[#059669]">
+          <div className="mt-7 inline-flex items-center gap-1.5 rounded-full bg-action/8 px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-action-deep">
             <Lock className="h-3 w-3" />
             <span>{t.admin.badge}</span>
           </div>
 
-          <h1 className="mt-3 text-2xl font-bold text-[#0F172A]">{t.admin.loginTitle}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#64748B]">{t.admin.loginSubtitle}</p>
+          <h1 className="mt-3 text-2xl font-bold text-ink">{t.admin.loginTitle}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{t.admin.loginSubtitle}</p>
 
           {!isSupabaseConfigured && (
             <div
@@ -239,7 +240,7 @@ export const AdminPage: React.FC = () => {
 
           <form onSubmit={handleSignIn} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="admin-email" className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+              <label htmlFor="admin-email" className="mb-1.5 block text-xs font-semibold text-ink">
                 {t.admin.emailLabel}
               </label>
               <input
@@ -255,12 +256,12 @@ export const AdminPage: React.FC = () => {
                 }}
                 placeholder={t.admin.emailPlaceholder}
                 disabled={!isSupabaseConfigured || signingIn}
-                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#10B981] focus:outline-none focus:ring-2 focus:ring-[#10B981]/15 disabled:opacity-50"
+                className="h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink placeholder:text-[#7b909b] focus:border-action focus:outline-none focus:ring-2 focus:ring-action/15 disabled:opacity-50"
               />
             </div>
 
             <div>
-              <label htmlFor="admin-password" className="mb-1.5 block text-xs font-semibold text-[#0F172A]">
+              <label htmlFor="admin-password" className="mb-1.5 block text-xs font-semibold text-ink">
                 {t.admin.passwordLabel}
               </label>
               <input
@@ -276,7 +277,7 @@ export const AdminPage: React.FC = () => {
                 }}
                 placeholder={t.admin.passwordPlaceholder}
                 disabled={!isSupabaseConfigured || signingIn}
-                className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#10B981] focus:outline-none focus:ring-2 focus:ring-[#10B981]/15 disabled:opacity-50"
+                className="h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink placeholder:text-[#7b909b] focus:border-action focus:outline-none focus:ring-2 focus:ring-action/15 disabled:opacity-50"
               />
             </div>
 
@@ -290,7 +291,7 @@ export const AdminPage: React.FC = () => {
             <button
               type="submit"
               disabled={!isSupabaseConfigured || signingIn}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#059669] disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-action text-sm font-bold text-white shadow-sm transition-colors hover:bg-action-deep disabled:opacity-50 cursor-pointer"
             >
               {signingIn ? (
                 <>
@@ -306,38 +307,38 @@ export const AdminPage: React.FC = () => {
           <div className="mt-6 text-center">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#10B981]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-action"
             >
               <ArrowLeft className={`h-3.5 w-3.5 ${isRTL ? 'rotate-180' : ''}`} />
               <span>{t.admin.backToStore}</span>
             </Link>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] text-[#0F172A]">
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white shadow-xs">
+    <div className="min-h-screen bg-mist text-ink">
+      <header className="sticky top-0 z-30 border-b border-line bg-white shadow-card">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link to="/">
               <KazeLogo />
             </Link>
-            <span className="hidden rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-[#059669] sm:inline-block">
+            <span className="hidden rounded-full bg-action/8 px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-action-deep sm:inline-block">
               {t.admin.badge}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[11px] font-semibold text-[#047857] md:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-action/30 bg-action/8 px-3 py-1 text-[11px] font-semibold text-action-deep md:inline-flex">
               <Database className="h-3 w-3" />
               <span>{t.admin.supabaseConnected}</span>
             </span>
 
             {session.user.email && (
-              <span className="hidden max-w-[180px] truncate text-xs text-[#64748B] xl:inline" dir="ltr">
+              <span className="hidden max-w-[180px] truncate text-xs text-muted xl:inline" dir="ltr">
                 {session.user.email}
               </span>
             )}
@@ -346,7 +347,7 @@ export const AdminPage: React.FC = () => {
               type="button"
               onClick={loadOrders}
               disabled={loading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] hover:border-[#10B981] cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-ink hover:border-action cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">{t.admin.refresh}</span>
@@ -354,7 +355,7 @@ export const AdminPage: React.FC = () => {
 
             <Link
               to="/"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] hover:border-[#10B981]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-ink hover:border-action"
             >
               <ArrowLeft className={`h-3.5 w-3.5 ${isRTL ? 'rotate-180' : ''}`} />
               <span className="hidden sm:inline">{t.admin.backToStore}</span>
@@ -363,7 +364,7 @@ export const AdminPage: React.FC = () => {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#64748B] hover:border-red-300 hover:text-red-600 cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-muted hover:border-red-300 hover:text-red-600 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t.admin.signOut}</span>
@@ -378,20 +379,20 @@ export const AdminPage: React.FC = () => {
             { label: t.admin.stats.totalOrders, value: stats.total, accent: false },
             { label: t.admin.stats.pending, value: stats.pending, accent: false },
             { label: t.admin.stats.inTransit, value: stats.inTransit, accent: false },
-            { label: t.admin.stats.revenue, value: `${stats.revenue} ${t.brand.currency}`, accent: true },
+            { label: t.admin.stats.revenue, value: formatPrice(stats.revenue, locale), accent: true },
           ].map((stat, idx) => (
             <div
               key={idx}
-              className={`rounded-2xl border p-5 retail-shadow ${
-                stat.accent ? 'border-[#A7F3D0] bg-[#ECFDF5]' : 'border-[#E2E8F0] bg-white'
+              className={`rounded-2xl border p-5 shadow-card ${
+                stat.accent ? 'border-action/30 bg-action/8' : 'border-line bg-white'
               }`}
             >
-              <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#64748B]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
                 {stat.label}
               </p>
               <p
                 className={`mt-2 text-2xl font-bold tabular-nums sm:text-3xl ${
-                  stat.accent ? 'text-[#059669]' : 'text-[#0F172A]'
+                  stat.accent ? 'text-action-deep' : 'text-ink'
                 }`}
               >
                 {stat.value}
@@ -402,13 +403,13 @@ export const AdminPage: React.FC = () => {
 
         <div className="mt-7 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative w-full md:max-w-sm">
-            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7b909b]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.admin.searchPlaceholder}
-              className="h-10 w-full rounded-xl border border-[#CBD5E1] bg-white ps-10 pe-4 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#10B981] focus:outline-none"
+              className="h-10 w-full rounded-xl border border-line bg-white ps-10 pe-4 text-sm text-ink placeholder:text-[#7b909b] focus:border-action focus:outline-none"
             />
           </div>
 
@@ -422,8 +423,8 @@ export const AdminPage: React.FC = () => {
                   onClick={() => setStatusFilter(status)}
                   className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#10B981] bg-[#10B981] text-white'
-                      : 'border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0F172A]'
+                      ? 'border-action bg-action text-white'
+                      : 'border-line bg-white text-muted hover:text-ink'
                   }`}
                 >
                   {status === 'All' ? t.admin.allStatuses : t.admin.statuses[status]}
@@ -440,25 +441,25 @@ export const AdminPage: React.FC = () => {
           </div>
         )}
 
-        <div className="mt-6 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white retail-shadow">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           {loading && orders.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-[#64748B]">
-              <Loader2 className="h-6 w-6 animate-spin text-[#10B981]" />
+            <div className="flex flex-col items-center justify-center py-20 text-muted">
+              <Loader2 className="h-6 w-6 animate-spin text-action" />
               <p className="mt-3 text-sm">{t.admin.loading}</p>
             </div>
           ) : filteredOrders.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
-              <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5F7FA] text-[#94A3B8]">
+              <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-mist text-[#7b909b]">
                 <Package className="h-6 w-6" />
               </div>
-              <h2 className="text-lg font-bold text-[#0F172A]">{t.admin.emptyTitle}</h2>
-              <p className="mt-1.5 max-w-sm text-sm text-[#64748B]">{t.admin.emptySubtitle}</p>
+              <h2 className="text-lg font-bold text-ink">{t.admin.emptyTitle}</h2>
+              <p className="mt-1.5 max-w-sm text-sm text-muted">{t.admin.emptySubtitle}</p>
             </div>
           ) : (
             <>
               <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full text-start text-sm">
-                  <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-bold uppercase tracking-[0.1em] text-[#64748B]">
+                  <thead className="border-b border-line bg-mist/60 text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
                     <tr>
                       <th className="px-5 py-3.5 text-start">{t.admin.table.orderId}</th>
                       <th className="px-5 py-3.5 text-start">{t.admin.table.customer}</th>
@@ -468,40 +469,40 @@ export const AdminPage: React.FC = () => {
                       <th className="px-5 py-3.5 text-start">{t.admin.table.status}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
+                  <tbody className="divide-y divide-line">
                     {filteredOrders.map((order) => (
-                      <tr key={order.id} className="hover:bg-[#F8FAFC]">
+                      <tr key={order.id} className="hover:bg-mist/60">
                         <td className="whitespace-nowrap px-5 py-4 align-top">
-                          <span className="font-['Space_Grotesk'] text-sm font-bold text-[#059669] tabular-nums" dir="ltr">
+                          <span className="font-display text-sm font-bold text-action-deep tabular-nums" dir="ltr">
                             {order.orderNumber}
                           </span>
-                          <span className="mt-1 block text-[10px] font-semibold text-[#64748B]">
+                          <span className="mt-1 block text-[10px] font-semibold text-muted">
                             {t.admin.paymentCod}
                           </span>
                         </td>
                         <td className="px-5 py-4 align-top">
-                          <p className="font-bold text-[#0F172A]">{order.customerName}</p>
-                          <p className="mt-0.5 text-xs text-[#64748B] tabular-nums" dir="ltr">
+                          <p className="font-bold text-ink">{order.customerName}</p>
+                          <p className="mt-0.5 text-xs text-muted tabular-nums" dir="ltr">
                             {order.phone}
                           </p>
-                          <p className="mt-1 max-w-[240px] text-xs text-[#64748B]">
-                            <span className="font-semibold text-[#0F172A]">{order.city}</span> — {order.address}
+                          <p className="mt-1 max-w-[240px] text-xs text-muted">
+                            <span className="font-semibold text-ink">{order.city}</span> — {order.address}
                           </p>
                         </td>
                         <td className="px-5 py-4 align-top">
                           <ul className="space-y-1 text-xs">
                             {order.items.map((item, i) => (
-                              <li key={i} className="text-[#0F172A]">
-                                <span className="font-bold text-[#10B981] tabular-nums">{item.quantity}×</span>{' '}
-                                {item.name} <span className="text-[#64748B]">({item.variantLabel})</span>
+                              <li key={i} className="text-ink">
+                                <span className="font-bold text-action tabular-nums">{item.quantity}×</span>{' '}
+                                {item.name} <span className="text-muted">({item.variantLabel})</span>
                               </li>
                             ))}
                           </ul>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-4 align-top font-bold text-[#0F172A] tabular-nums">
-                          {order.totalMad} {t.brand.currency}
+                        <td className="whitespace-nowrap px-5 py-4 align-top font-bold text-ink tabular-nums">
+                          {formatPrice(order.totalMad, locale)}
                         </td>
-                        <td className="whitespace-nowrap px-5 py-4 align-top text-xs text-[#64748B]">
+                        <td className="whitespace-nowrap px-5 py-4 align-top text-xs text-muted">
                           {formatDate(order.createdAt)}
                         </td>
                         <td className="whitespace-nowrap px-5 py-4 align-top">
@@ -513,7 +514,7 @@ export const AdminPage: React.FC = () => {
                             className={`rounded-full border px-3 py-1.5 text-xs font-bold focus:outline-none cursor-pointer ${STATUS_STYLE[order.status]}`}
                           >
                             {STATUS_OPTIONS.map((opt) => (
-                              <option key={opt} value={opt} className="bg-white text-[#0F172A]">
+                              <option key={opt} value={opt} className="bg-white text-ink">
                                 {t.admin.statuses[opt]}
                               </option>
                             ))}
@@ -525,15 +526,15 @@ export const AdminPage: React.FC = () => {
                 </table>
               </div>
 
-              <div className="divide-y divide-[#F1F5F9] lg:hidden">
+              <div className="divide-y divide-line lg:hidden">
                 {filteredOrders.map((order) => (
                   <div key={order.id} className="space-y-3 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="font-['Space_Grotesk'] text-sm font-bold text-[#059669] tabular-nums" dir="ltr">
+                        <p className="font-display text-sm font-bold text-action-deep tabular-nums" dir="ltr">
                           {order.orderNumber}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#64748B]">{formatDate(order.createdAt)}</p>
+                        <p className="mt-0.5 text-[11px] text-muted">{formatDate(order.createdAt)}</p>
                       </div>
                       <select
                         value={order.status}
@@ -542,20 +543,20 @@ export const AdminPage: React.FC = () => {
                         className={`rounded-full border px-3 py-1 text-xs font-bold cursor-pointer ${STATUS_STYLE[order.status]}`}
                       >
                         {STATUS_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt} className="bg-white text-[#0F172A]">
+                          <option key={opt} value={opt} className="bg-white text-ink">
                             {t.admin.statuses[opt]}
                           </option>
                         ))}
                       </select>
                     </div>
                     <div className="text-xs">
-                      <p className="font-bold text-[#0F172A]">{order.customerName}</p>
-                      <p className="text-[#64748B] tabular-nums" dir="ltr">{order.phone}</p>
-                      <p className="text-[#64748B]">{order.city} — {order.address}</p>
+                      <p className="font-bold text-ink">{order.customerName}</p>
+                      <p className="text-muted tabular-nums" dir="ltr">{order.phone}</p>
+                      <p className="text-muted">{order.city} — {order.address}</p>
                     </div>
                     <div className="flex items-center justify-between text-sm font-bold">
-                      <span className="text-xs font-medium text-[#64748B]">{t.admin.paymentCod}</span>
-                      <span className="tabular-nums">{order.totalMad} {t.brand.currency}</span>
+                      <span className="text-xs font-medium text-muted">{t.admin.paymentCod}</span>
+                      <span className="tabular-nums">{formatPrice(order.totalMad, locale)}</span>
                     </div>
                   </div>
                 ))}

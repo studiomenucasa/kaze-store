@@ -1,12 +1,43 @@
-import type { CarouselCategoryItem, Product } from '../types';
+import type {
+  CategoryFilter,
+  GalleryRole,
+  GalleryShot,
+  LocalizedText,
+  Product,
+  VariantGallery,
+} from '../types';
 
-export const CATEGORY_CAROUSEL: CarouselCategoryItem[] = [
-  { id: 'keyboards', image: '/products/k8-blueberry.webp', countCategory: 'keyboards' },
-  { id: 'cooling', image: '/products/cooler-arctic-white.webp', countCategory: 'cooling' },
-  { id: 'audio', image: '/products/iem-kz-edx-gold-smoke.webp', countCategory: 'audio' },
-  { id: 'mousepads', image: '/products/mousepad-anime-blue-eyes.webp', countCategory: 'mousepads' },
-  { id: 'mobile-packs', image: '/products/bundle-all-in-one-mobile.webp', countCategory: 'mobile-packs' },
-  { id: 'desk-bundles', image: '/products/bundle-desk-setup.webp', countCategory: 'desk-bundles' },
+/** Builds one gallery picture. File names live in `public/products/`. */
+function shot(file: string, role: GalleryRole, label?: LocalizedText): GalleryShot {
+  return { src: `/products/${file}.webp`, role, label };
+}
+
+/** Single products: one picture per variant. */
+function solo(file: string): VariantGallery {
+  return [shot(file, 'product')];
+}
+
+/**
+ * Bundles: slot 1 is the combined picture (also the card image), then one
+ * close-up per piece. All three belong to this variant and to no other.
+ */
+function combo(file: string, primary: GalleryShot, secondary: GalleryShot): VariantGallery {
+  return [shot(file, 'combo'), primary, secondary];
+}
+
+const MOBILE_PACK_GALLERY = combo(
+  'bundle-all-in-one-mobile',
+  shot('cooler-dy68-compact', 'cooler', { en: 'DY68 Cooler', fr: 'Refroidisseur DY68', ar: 'مبرد DY68' }),
+  shot('pack-finger-sleeves', 'sleeves', { en: 'Finger Sleeves', fr: 'Doigtiers', ar: 'أغطية الأصابع' })
+);
+
+export const CATEGORY_TILES: { id: CategoryFilter; image: string }[] = [
+  { id: 'all', image: '/products/cooler-silver-black.webp' },
+  { id: 'keyboards', image: '/products/k8-blueberry.webp' },
+  { id: 'cooling', image: '/products/cooler-arctic-white.webp' },
+  { id: 'audio', image: '/products/iem-kz-edx-gold-smoke.webp' },
+  { id: 'mousepads', image: '/products/mousepad-topo-black.webp' },
+  { id: 'bundles', image: '/products/bundle-k8-blueberry-topo-white.webp' },
 ];
 
 export const PRODUCTS: Product[] = [
@@ -37,10 +68,6 @@ export const PRODUCTS: Product[] = [
     isNew: true,
     isHeroHighlight: true,
     featuredRank: 1,
-    image: '/products/k8-blueberry.webp',
-    gallery: ['/products/k8-blueberry.webp', '/products/k8-matte-black.webp', '/products/bundle-desk-setup.webp'],
-    priceMad: 490,
-    compareAtMad: 560,
     specPills: [
       { en: 'Tri-Mode Wireless', fr: 'Sans-Fil Tri-Mode', ar: 'لاسلكي ثلاثي الأوضاع' },
       { en: 'Mechanical', fr: 'Mécanique', ar: 'ميكانيكي' },
@@ -76,7 +103,7 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#E7E3D8', '#1E3A5F'],
         priceMad: 490,
         compareAtMad: 560,
-        image: '/products/k8-blueberry.webp',
+        gallery: solo('k8-blueberry'),
         inStock: true,
       },
       {
@@ -90,12 +117,11 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#222731', '#090B0F'],
         priceMad: 490,
         compareAtMad: 560,
-        image: '/products/k8-matte-black.webp',
+        gallery: solo('k8-matte-black'),
         inStock: true,
       },
     ],
     relatedIds: ['xxl-gaming-mousepad', 'desk-setup-bundle', 'pro-gaming-earphones-iems'],
-    inStock: true,
   },
   {
     id: 'magnetic-phone-cooler-pro',
@@ -114,7 +140,7 @@ export const PRODUCTS: Product[] = [
     description: {
       en: 'Rapid semiconductor Peltier cooler with strong MagSafe grip and real-time LED temperature readout. Pick Silver/Black (-12°C LED), Arctic White/Blue (-15°C LED), or the DY68 Compact.',
       fr: 'Refroidisseur Peltier magnétique avec affichage LED de la température en temps réel. Choisissez Argent/Noir (-12°C), Blanc Arctique (-15°C) ou DY68 Compact.',
-      ar: 'مبرد مغناطيسي بتقنية Peltier مع شاشة LED لقراءة الحرارة فوراً. اختر بين فضي/أسود (-12°C)، أبيض ثلجي/أزرق (-15°C)، أو DY68 المدمج.',
+      ar: 'مبرد مغناطيسي بتقنية Peltier مع شاشة LED لقراءة الحرارة فوراً. اختر بين فضي/أسود (\u2066-12°C\u2069)، أبيض ثلجي/أزرق (\u2066-15°C\u2069)، أو DY68 المدمج.',
     },
     badge: {
       en: '3 Colors',
@@ -122,14 +148,6 @@ export const PRODUCTS: Product[] = [
       ar: '3 ألوان',
     },
     featuredRank: 2,
-    image: '/products/cooler-silver-black.webp',
-    gallery: [
-      '/products/cooler-silver-black.webp',
-      '/products/cooler-arctic-white.webp',
-      '/products/cooler-dy68-compact.webp',
-    ],
-    priceMad: 220,
-    compareAtMad: 270,
     specPills: [
       { en: 'Magnetic', fr: 'Magnétique', ar: 'مغناطيسي' },
       { en: 'LED Readout', fr: 'Écran LED', ar: 'شاشة LED' },
@@ -159,13 +177,13 @@ export const PRODUCTS: Product[] = [
         label: {
           en: 'Silver/Black (-12°C LED)',
           fr: 'Argent/Noir (-12°C LED)',
-          ar: 'فضي/أسود (-12°C LED)',
+          ar: 'فضي/أسود (\u2066-12°C LED\u2069)',
         },
         shortTag: 'Silver/Black',
         swatchColors: ['#94A3B8', '#11141A'],
         priceMad: 220,
         compareAtMad: 270,
-        image: '/products/cooler-silver-black.webp',
+        gallery: solo('cooler-silver-black'),
         inStock: true,
       },
       {
@@ -173,13 +191,13 @@ export const PRODUCTS: Product[] = [
         label: {
           en: 'Arctic White/Blue (-15°C LED)',
           fr: 'Blanc Arctique/Bleu (-15°C LED)',
-          ar: 'أبيض ثلجي/أزرق (-15°C LED)',
+          ar: 'أبيض ثلجي/أزرق (\u2066-15°C LED\u2069)',
         },
         shortTag: 'Arctic White',
         swatchColors: ['#F1F5F9', '#2563EB'],
         priceMad: 240,
         compareAtMad: 290,
-        image: '/products/cooler-arctic-white.webp',
+        gallery: solo('cooler-arctic-white'),
         inStock: true,
       },
       {
@@ -193,12 +211,11 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#272B35', '#0EA5E9'],
         priceMad: 199,
         compareAtMad: 240,
-        image: '/products/cooler-dy68-compact.webp',
+        gallery: solo('cooler-dy68-compact'),
         inStock: true,
       },
     ],
     relatedIds: ['all-in-one-mobile-gaming-pack', 'pro-gaming-earphones-iems', 'free-wolf-k8-keyboard'],
-    inStock: true,
   },
   {
     id: 'pro-gaming-earphones-iems',
@@ -220,10 +237,6 @@ export const PRODUCTS: Product[] = [
       ar: 'سماعات سلكية احترافية بدون تأخير صوتي لتحديد الخطوات بدقة. متوفرة بإصدار KZ EDX Pro (ذهبي/مدخن) و KZ Starlight أسود مع مايك.',
     },
     featuredRank: 3,
-    image: '/products/iem-kz-edx-gold-smoke.webp',
-    gallery: ['/products/iem-kz-edx-gold-smoke.webp', '/products/iem-kz-starlight-black.webp'],
-    priceMad: 180,
-    compareAtMad: 230,
     specPills: [
       { en: '0ms Wired', fr: 'Filaire 0ms', ar: 'سلكي 0ms' },
       { en: 'Detachable 2-Pin', fr: '2-Pin Détachable', ar: 'كابل قابل للفصل' },
@@ -259,7 +272,7 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#D4A84B', '#2B303A'],
         priceMad: 180,
         compareAtMad: 230,
-        image: '/products/iem-kz-edx-gold-smoke.webp',
+        gallery: solo('iem-kz-edx-gold-smoke'),
         inStock: true,
       },
       {
@@ -273,12 +286,11 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#111318', '#64748B'],
         priceMad: 210,
         compareAtMad: 260,
-        image: '/products/iem-kz-starlight-black.webp',
+        gallery: solo('iem-kz-starlight-black'),
         inStock: true,
       },
     ],
     relatedIds: ['all-in-one-mobile-gaming-pack', 'magnetic-phone-cooler-pro', 'free-wolf-k8-keyboard'],
-    inStock: true,
   },
   {
     id: 'xxl-gaming-mousepad',
@@ -306,14 +318,6 @@ export const PRODUCTS: Product[] = [
     },
     isNew: true,
     featuredRank: 4,
-    image: '/products/mousepad-topo-black.webp',
-    gallery: [
-      '/products/mousepad-topo-black.webp',
-      '/products/mousepad-topo-white.webp',
-      '/products/mousepad-anime-blue-eyes.webp',
-    ],
-    priceMad: 160,
-    compareAtMad: 200,
     specPills: [
       { en: '800×300mm', fr: '800×300mm', ar: '800×300 مم' },
       { en: 'Stitched Edge', fr: 'Bords Cousus', ar: 'حواف مخيطة' },
@@ -349,7 +353,7 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#181B22', '#475569'],
         priceMad: 160,
         compareAtMad: 200,
-        image: '/products/mousepad-topo-black.webp',
+        gallery: solo('mousepad-topo-black'),
         inStock: true,
       },
       {
@@ -363,7 +367,7 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#E2E8F0', '#334155'],
         priceMad: 160,
         compareAtMad: 200,
-        image: '/products/mousepad-topo-white.webp',
+        gallery: solo('mousepad-topo-white'),
         inStock: true,
       },
       {
@@ -377,12 +381,11 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#0F172A', '#38BDF8'],
         priceMad: 180,
         compareAtMad: 220,
-        image: '/products/mousepad-anime-blue-eyes.webp',
+        gallery: solo('mousepad-anime-blue-eyes'),
         inStock: true,
       },
     ],
     relatedIds: ['desk-setup-bundle', 'free-wolf-k8-keyboard', 'magnetic-phone-cooler-pro'],
-    inStock: true,
   },
   {
     id: 'all-in-one-mobile-gaming-pack',
@@ -410,10 +413,6 @@ export const PRODUCTS: Product[] = [
     },
     isHeroHighlight: true,
     featuredRank: 5,
-    image: '/products/bundle-all-in-one-mobile.webp',
-    gallery: ['/products/bundle-all-in-one-mobile.webp', '/products/cooler-dy68-compact.webp'],
-    priceMad: 320,
-    compareAtMad: 390,
     specPills: [
       { en: '5 Items Incl.', fr: '5 Accessoires', ar: '5 قطع مرفقة' },
       { en: 'Save 70 MAD', fr: '−70 MAD', ar: 'وفر 70 درهم' },
@@ -422,8 +421,8 @@ export const PRODUCTS: Product[] = [
     ],
     bundleIncludes: [
       { en: 'Hard-Shell Matte Carry Case', fr: 'Étui Rigide de Transport Noir Mat', ar: 'حافظة حمل صلبة مطفية' },
-      { en: 'DY68 Compact Magnetic Phone Cooler', fr: 'Refroidisseur Magnétique Compact DY68', ar: 'مبرد الهاتف المغناطيسي DY68' },
-      { en: 'Multi-Color Pro Finger Sleeves', fr: 'Doigtiers Gaming Multicolores', ar: 'أغطية أصابع متعددة الألوان' },
+      { role: 'cooler', en: 'DY68 Compact Magnetic Phone Cooler', fr: 'Refroidisseur Magnétique Compact DY68', ar: 'مبرد الهاتف المغناطيسي DY68' },
+      { role: 'sleeves', en: 'Multi-Color Pro Finger Sleeves', fr: 'Doigtiers Gaming Multicolores', ar: 'أغطية أصابع متعددة الألوان' },
       { en: 'Screen Cleaner Spray + Microfiber', fr: 'Spray Nettoyant Écran + Microfibre', ar: 'بخاخ منظف الشاشة + قطعة مايكروفايبر' },
       { en: 'Anti-Sweat Gaming Powder', fr: 'Poudre Gaming Anti-Transpiration', ar: 'بودرة لعب مانعة للتعرق' },
     ],
@@ -448,10 +447,10 @@ export const PRODUCTS: Product[] = [
           ar: 'الباقة الكاملة (حافظة سوداء)',
         },
         shortTag: '5-in-1 Pack',
-        swatchColors: ['#181B22', '#10B981'],
+        swatchColors: ['#181B22', '#38BDF8'],
         priceMad: 320,
         compareAtMad: 390,
-        image: '/products/bundle-all-in-one-mobile.webp',
+        gallery: MOBILE_PACK_GALLERY,
         inStock: true,
       },
       {
@@ -465,12 +464,11 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#0F172A', '#38BDF8'],
         priceMad: 350,
         compareAtMad: 430,
-        image: '/products/bundle-all-in-one-mobile.webp',
+        gallery: MOBILE_PACK_GALLERY,
         inStock: true,
       },
     ],
     relatedIds: ['pro-gaming-earphones-iems', 'magnetic-phone-cooler-pro', 'desk-setup-bundle'],
-    inStock: true,
   },
   {
     id: 'desk-setup-bundle',
@@ -498,22 +496,14 @@ export const PRODUCTS: Product[] = [
     },
     isBestValue: true,
     featuredRank: 6,
-    image: '/products/bundle-desk-setup.webp',
-    gallery: [
-      '/products/bundle-desk-setup.webp',
-      '/products/k8-matte-black.webp',
-      '/products/mousepad-anime-blue-eyes.webp',
-    ],
-    priceMad: 590,
-    compareAtMad: 650,
     specPills: [
       { en: 'Best Value', fr: 'Meilleure Valeur', ar: 'أفضل قيمة' },
       { en: 'K8 + XXL Mat', fr: 'K8 + Tapis XXL', ar: 'K8 + ماوس باد XXL' },
       { en: 'Save 60 MAD', fr: '−60 MAD', ar: 'وفر 60 درهم' },
     ],
     bundleIncludes: [
-      { en: 'Free Wolf K8 Mechanical Keyboard (Blueberry or Black)', fr: 'Clavier Mécanique Free Wolf K8 (Blueberry ou Noir)', ar: 'كيبورد Free Wolf K8 (بلوبيري أو أسود)' },
-      { en: 'XXL Gaming Mousepad 800×300mm (Your Choice)', fr: 'Tapis de Souris XXL 800×300mm (au choix)', ar: 'ماوس باد قيمنق XXL بمقاس 800×300 مم (باختيارك)' },
+      { role: 'keyboard', en: 'Free Wolf K8 Mechanical Keyboard', fr: 'Clavier Mécanique Free Wolf K8', ar: 'كيبورد ميكانيكي Free Wolf K8' },
+      { role: 'mousepad', en: 'XXL Gaming Mousepad 800×300mm', fr: 'Tapis de Souris XXL 800×300mm', ar: 'ماوس باد قيمنق XXL بمقاس 800×300 مم' },
       { en: 'Detachable Braided USB-C Cable', fr: 'Câble USB-C Tressé Détachable', ar: 'كابل USB-C مضفر قابل للفصل' },
     ],
     specs: [
@@ -540,7 +530,11 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#1E3A5F', '#E2E8F0'],
         priceMad: 590,
         compareAtMad: 650,
-        image: '/products/bundle-desk-setup.webp',
+        gallery: combo(
+          'bundle-k8-blueberry-topo-white',
+          shot('k8-blueberry', 'keyboard', { en: 'K8 Blueberry', fr: 'K8 Blueberry', ar: 'K8 بلوبيري' }),
+          shot('mousepad-topo-white', 'mousepad', { en: 'Topographic White Pad', fr: 'Tapis Topo Blanc', ar: 'ماوس باد طوبوغرافي أبيض' })
+        ),
         inStock: true,
       },
       {
@@ -554,7 +548,11 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#181B22', '#475569'],
         priceMad: 590,
         compareAtMad: 650,
-        image: '/products/k8-matte-black.webp',
+        gallery: combo(
+          'bundle-k8-black-topo-black',
+          shot('k8-matte-black', 'keyboard', { en: 'K8 Matte Black', fr: 'K8 Noir Mat', ar: 'K8 أسود مطفي' }),
+          shot('mousepad-topo-black', 'mousepad', { en: 'Topographic Black Pad', fr: 'Tapis Topo Noir', ar: 'ماوس باد طوبوغرافي أسود' })
+        ),
         inStock: true,
       },
       {
@@ -568,11 +566,14 @@ export const PRODUCTS: Product[] = [
         swatchColors: ['#0F172A', '#38BDF8'],
         priceMad: 610,
         compareAtMad: 670,
-        image: '/products/mousepad-anime-blue-eyes.webp',
+        gallery: combo(
+          'bundle-k8-black-anime',
+          shot('k8-matte-black', 'keyboard', { en: 'K8 Matte Black', fr: 'K8 Noir Mat', ar: 'K8 أسود مطفي' }),
+          shot('mousepad-anime-blue-eyes', 'mousepad', { en: 'Anime Blue-Eyes Pad', fr: 'Tapis Anime Blue-Eyes', ar: 'ماوس باد أنمي Blue-Eyes' })
+        ),
         inStock: true,
       },
     ],
     relatedIds: ['free-wolf-k8-keyboard', 'xxl-gaming-mousepad', 'all-in-one-mobile-gaming-pack'],
-    inStock: true,
   },
 ];

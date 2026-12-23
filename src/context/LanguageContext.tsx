@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useLayoutEffect, useMemo, useState } from 'react';
 import { TRANSLATIONS, type TranslationDict } from '../i18n/translations';
 import type { Locale } from '../types';
 
@@ -30,7 +30,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const dir: 'ltr' | 'rtl' = locale === 'ar' ? 'rtl' : 'ltr';
   const isRTL = dir === 'rtl';
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dir = dir;
     document.documentElement.lang = locale;
     try {

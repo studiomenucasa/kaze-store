@@ -1,6 +1,5 @@
-import { PRODUCTS } from '../data/products';
-import type { CreateOrderPayload, OrderRecord, OrderStatus, Product } from '../types';
-import { isSupabaseConfigured, supabase, SupabaseNotConfiguredError } from './supabase';
+import type { CreateOrderPayload, OrderRecord, OrderStatus } from '../types';
+import { requireSupabase } from './supabase';
 
 interface SupabaseOrderRow {
   id: string;
@@ -34,7 +33,7 @@ function mapRowToOrder(row: SupabaseOrderRow): OrderRecord {
   };
 }
 
-export function generateOrderNumber(): string {
+function generateOrderNumber(): string {
   const year = new Date().getFullYear();
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let suffix = '';
@@ -56,13 +55,6 @@ function generateUuid(): string {
   });
 }
 
-function requireSupabase() {
-  if (!isSupabaseConfigured || !supabase) {
-    throw new SupabaseNotConfiguredError();
-  }
-  return supabase;
-}
-
 /**
  * Inserts a new Cash on Delivery order directly into Supabase `public.orders`.
  * Intentionally omits `.select()` because public/anon callers only have INSERT
@@ -71,39 +63,45 @@ function requireSupabase() {
 export async function createOrder(payload: CreateOrderPayload): Promise<OrderRecord> {
   const client = requireSupabase();
 
-  const id = generateUuid();
-  const orderNumber = generateOrderNumber();
-  const lineItems = payload.items.map((item) => ({
-    productId: item.productId,
-    variantId: item.variantId,
-    name: item.name.en,
-    variantLabel: item.variantLabel.en,
-    unitPriceMad: item.unitPriceMad,
-    quantity: item.quantity,
-    image: item.image,
+  const lineItems = payload.lines.map(({ product, variant, quantity }) => ({
+    productId: product.id,
+    variantId: variant.id,
+    name: product.name.en,
+    variantLabel: variant.label.en,
+    unitPriceMad: variant.priceMad,
+    quantity,
+    image: variant.gallery[0].src,
   }));
 
-  const { error } = await client.from('orders').insert({
-    id,
-    order_number: orderNumber,
-    customer_name: payload.customerName.trim(),
-    phone: payload.phone.trim(),
-    city: payload.city.trim(),
-    address: payload.address.trim(),
-    payment_method: payload.paymentMethod,
-    items: lineItems,
-    total_mad: payload.totalMad,
-    status: 'Pending',
-    locale: payload.locale,
-  });
+  const insert = async () => {
+    const id = generateUuid();
+    const orderNumber = generateOrderNumber();
+    const { error } = await client.from('orders').insert({
+      id,
+      order_number: orderNumber,
+      customer_name: payload.customerName.trim(),
+      phone: payload.phone.trim(),
+      city: payload.city.trim(),
+      address: payload.address.trim(),
+      payment_method: payload.paymentMethod,
+      items: lineItems,
+      total_mad: payload.totalMad,
+      status: 'Pending',
+      locale: payload.locale,
+    });
+    return { id, orderNumber, error };
+  };
 
-  if (error) {
-    throw new Error(error.message || 'Failed to save order to Supabase.');
+  // Order numbers are short, so two can collide. Postgres reports 23505: draw again once.
+  let result = await insert();
+  if (result.error?.code === '23505') result = await insert();
+  if (result.error) {
+    throw new Error(result.error.message || 'Failed to save order to Supabase.');
   }
 
   return {
-    id,
-    orderNumber,
+    id: result.id,
+    orderNumber: result.orderNumber,
     customerName: payload.customerName.trim(),
     phone: payload.phone.trim(),
     city: payload.city.trim(),
@@ -153,42 +151,4 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus): P
   }
 
   return mapRowToOrder(data as SupabaseOrderRow);
-}
-
-/**
- * Hydrates catalog prices/stock from Supabase `public.products` when configured.
- * Falls back to static display catalog so the storefront renders with zero layout shift.
- */
-export async function fetchProductsWithFallback(): Promise<Product[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return PRODUCTS;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('products')
-      .select('id, price_mad, compare_at_mad, in_stock');
-
-    if (error || !data || data.length === 0) {
-      return PRODUCTS;
-    }
-
-    const overrides = new Map<string, { price_mad: number; compare_at_mad: number | null; in_stock: boolean }>();
-    for (const row of data) {
-      overrides.set(row.id, row);
-    }
-
-    return PRODUCTS.map((product) => {
-      const ov = overrides.get(product.id);
-      if (!ov) return product;
-      return {
-        ...product,
-        priceMad: ov.price_mad,
-        compareAtMad: ov.compare_at_mad ?? product.compareAtMad,
-        inStock: ov.in_stock,
-      };
-    });
-  } catch {
-    return PRODUCTS;
-  }
 }

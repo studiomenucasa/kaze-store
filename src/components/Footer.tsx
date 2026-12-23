@@ -1,90 +1,77 @@
 import React from 'react';
-import { Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ENABLE_HOLIDAY_EDITION } from '../config/theme';
 import { useLanguage } from '../context/LanguageContext';
-import type { CategoryFilter } from '../types';
+import type { Category, Locale } from '../types';
 import { KazeLogo } from './KazeLogo';
 
+const CATEGORIES: Category[] = ['keyboards', 'cooling', 'audio', 'mousepads', 'bundles'];
+const LANGUAGES: { code: Locale; name: string }[] = [
+  { code: 'en', name: 'English' },
+  { code: 'fr', name: 'Français' },
+  { code: 'ar', name: 'العربية' },
+];
+
 interface FooterProps {
-  onSelectFilter?: (filter: CategoryFilter) => void;
+  onSelectFilter: (filter: Category) => void;
+  onOpenHelp: () => void;
 }
 
-const FOOTER_CATS: CategoryFilter[] = ['keyboards', 'cooling', 'audio', 'mousepads', 'bundles'];
-
-export const Footer: React.FC<FooterProps> = ({ onSelectFilter }) => {
+export const Footer: React.FC<FooterProps> = ({ onSelectFilter, onOpenHelp }) => {
   const { locale, setLocale, t } = useLanguage();
+  const item = 'py-1.5 text-start text-sm text-ice transition-colors hover:text-white';
 
   return (
-    <footer className="border-t border-[#E2E8F0] bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <KazeLogo />
-            <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-[#64748B]">
-              {t.footer.statement}
-            </p>
-          </div>
-
-          <div className="md:col-span-3">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F172A]">
-              {t.footer.categoriesTitle}
-            </p>
-            <ul className="mt-3 space-y-2 text-sm text-[#64748B]">
-              {FOOTER_CATS.map((cat) => (
-                <li key={cat}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectFilter?.(cat);
-                      document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="transition-colors hover:text-[#10B981] cursor-pointer"
-                  >
-                    {cat === 'keyboards' ||
-                    cat === 'cooling' ||
-                    cat === 'audio' ||
-                    cat === 'mousepads' ||
-                    cat === 'bundles'
-                      ? t.categories[cat]
-                      : cat}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="md:col-span-4">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0F172A]">
-              {t.footer.supportTitle}
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-[#64748B]">{t.footer.deliveryNote}</p>
-            <div className="mt-4 flex items-center gap-2" dir="ltr">
-              {(['en', 'fr', 'ar'] as const).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setLocale(code)}
-                  className={`rounded-lg border px-3 py-1 text-[11px] font-bold uppercase transition-colors cursor-pointer ${
-                    locale === code
-                      ? 'border-[#10B981] bg-[#ECFDF5] text-[#059669]'
-                      : 'border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]'
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-          </div>
+    <footer className="bg-ink text-mist">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 md:grid-cols-[2fr_1fr_1.4fr_1fr] lg:px-8">
+        <div className="col-span-2 md:col-span-1">
+          <KazeLogo inverted />
+          <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-ice">{t.footer.statement}</p>
         </div>
-
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[#E2E8F0] pt-6 sm:flex-row sm:items-center">
-          <p className="text-xs text-[#64748B]">{t.footer.rights}</p>
-          <Link
-            to="/admin"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F5F7FA] px-3 py-1.5 text-xs font-semibold text-[#64748B] transition-colors hover:border-[#10B981] hover:text-[#059669]"
-          >
-            <Lock className="h-3 w-3" />
-            <span>{t.footer.adminPortal}</span>
+        <div>
+          <h2 className="text-sm font-semibold">{t.footer.categories}</h2>
+          <ul className="mt-2">
+            {CATEGORIES.map((id) => (
+              <li key={id}>
+                <button type="button" onClick={() => onSelectFilter(id)} className={item}>
+                  {t.categories[id]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="order-last col-span-2 md:order-none md:col-span-1">
+          <h2 className="text-sm font-semibold">{t.footer.support}</h2>
+          <p className="mt-3 max-w-[36ch] text-sm leading-relaxed text-ice">{t.footer.supportBody}</p>
+          <button type="button" onClick={onOpenHelp} className={`${item} mt-1 underline underline-offset-4`}>
+            {t.footer.help}
+          </button>
+        </div>
+        <div>
+          <h2 className="text-sm font-semibold">{t.footer.language}</h2>
+          <ul className="mt-2">
+            {LANGUAGES.map(({ code, name }) => (
+              <li key={code}>
+                <button
+                  type="button"
+                  lang={code}
+                  onClick={() => setLocale(code)}
+                  aria-pressed={locale === code}
+                  className={`${item} ${locale === code ? 'font-semibold text-white' : ''}`}
+                >
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-5 text-[13px] text-ice lg:px-8">
+          <span>{t.footer.rights}</span>
+          {ENABLE_HOLIDAY_EDITION && <span>{t.footer.season}</span>}
+          <Link to="/admin" className="ms-auto hover:text-white">
+            {t.footer.admin}
           </Link>
         </div>
       </div>

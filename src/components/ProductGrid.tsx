@@ -1,122 +1,159 @@
 import React from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpDown, SearchX, X } from 'lucide-react';
+import { ChevronDown, RotateCw, SearchX, X } from 'lucide-react';
+import { useCatalog } from '../context/CatalogContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { CategoryFilter, Product, SortOption } from '../types';
 import { ProductCard } from './ProductCard';
 
+export interface GridItem {
+  product: Product;
+  variantId?: string;
+}
+
 interface ProductGridProps {
-  products: Product[];
+  items: GridItem[];
   activeFilter: CategoryFilter;
-  searchQuery: string;
+  query: string;
   sortBy: SortOption;
   onSortChange: (sort: SortOption) => void;
-  onClearSearch: () => void;
-  onResetFilters: () => void;
-  onOpenDetails: (product: Product, variantId: string) => void;
+  onClearQuery: () => void;
+  onClearFilter: () => void;
+  onReset: () => void;
+  onOpenProduct: (productId: string, variantId: string) => void;
 }
 
 export const ProductGrid: React.FC<ProductGridProps> = ({
-  products,
+  items,
   activeFilter,
-  searchQuery,
+  query,
   sortBy,
   onSortChange,
-  onClearSearch,
-  onResetFilters,
-  onOpenDetails,
+  onClearQuery,
+  onClearFilter,
+  onReset,
+  onOpenProduct,
 }) => {
   const { t } = useLanguage();
+  const { status, reload } = useCatalog();
 
-  const heading = (() => {
-    if (activeFilter === 'all') return t.catalog.titleAll;
-    if (activeFilter === 'new') return t.catalog.titleNew;
-    if (activeFilter === 'mobile-packs') return t.catalog.titleMobilePacks;
-    if (activeFilter === 'desk-bundles') return t.catalog.titleDeskBundles;
-    return t.categories[activeFilter];
-  })();
+  const heading =
+    activeFilter === 'all'
+      ? t.catalog.titleAll
+      : activeFilter === 'new'
+        ? t.catalog.titleNew
+        : activeFilter === 'setups'
+          ? t.catalog.titleSetups
+          : t.categories[activeFilter];
+
+  // Double-width bundle cards only where they cannot break the price order.
+  const wideBundles = sortBy === 'featured' && !query;
 
   return (
-    <section id="catalog" className="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6 lg:px-8">
-      {/* Toolbar */}
-      <div className="flex flex-col gap-4 border-b border-[#E2E8F0] pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
-              {heading}
-            </h1>
-            <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-bold text-[#059669] tabular-nums">
-              {products.length} {t.catalog.itemCount}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-[#64748B] sm:text-sm">{t.catalog.subtitle}</p>
-
-          {searchQuery.trim() && (
-            <button
-              type="button"
-              onClick={onClearSearch}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#059669] hover:bg-[#10B981] hover:text-white transition-colors cursor-pointer"
-            >
-              <span>"{searchQuery.trim()}"</span>
-              <X className="h-3 w-3" />
-            </button>
+    <section id="catalog" className="mx-auto max-w-7xl px-4 pt-6 pb-14 lg:px-8">
+      <div className="mb-4 flex items-center justify-between gap-x-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="text-[22px] font-bold md:text-[26px]">{heading}</h1>
+          {status !== 'loading' && (
+            <span className="text-sm text-muted tabular-nums">{t.catalog.products(items.length)}</span>
           )}
+          {activeFilter !== 'all' && <Chip label={heading} onClear={onClearFilter} />}
+          {query && <Chip label={`“${query}”`} onClear={onClearQuery} />}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <label
-            htmlFor="kaze-sort"
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#64748B]"
-          >
-            <ArrowUpDown className="h-3.5 w-3.5 text-[#10B981]" />
-            <span>{t.catalog.sortLabel}:</span>
-          </label>
+        <label className="relative flex items-center gap-2 text-sm text-muted">
+          <span className="max-md:sr-only">{t.catalog.sortLabel}</span>
           <select
-            id="kaze-sort"
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
-            className="h-9 min-w-[148px] rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold leading-none text-[#0F172A] shadow-xs focus:border-[#10B981] focus:outline-none cursor-pointer"
+            className="h-10 max-w-[172px] appearance-none truncate rounded-[10px] border border-line bg-surface ps-3 pe-9 text-sm font-medium text-ink focus:border-action focus:outline-none"
           >
-            <option value="featured">{t.catalog.sortOptions.featured}</option>
-            <option value="price-asc">{t.catalog.sortOptions['price-asc']}</option>
-            <option value="price-desc">{t.catalog.sortOptions['price-desc']}</option>
+            {(['featured', 'price-asc', 'price-desc'] as const).map((id) => (
+              <option key={id} value={id}>
+                {t.catalog.sortOptions[id]}
+              </option>
+            ))}
           </select>
-        </div>
+          <ChevronDown className="pointer-events-none absolute end-3 h-4 w-4" aria-hidden />
+        </label>
       </div>
 
-      {/* Product Grid */}
-      {products.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white px-6 py-20 text-center retail-shadow">
-          <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5F7FA] text-[#64748B]">
-            <SearchX className="h-6 w-6" />
-          </div>
-          <h3 className="text-lg font-bold text-[#0F172A]">{t.catalog.noProductsTitle}</h3>
-          <p className="mt-1.5 max-w-sm text-sm text-[#64748B]">{t.catalog.noProductsSubtitle}</p>
+      {status === 'error' && (
+        <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-field border border-line bg-surface px-4 py-2.5 text-sm text-muted">
+          {t.catalog.offline}
           <button
             type="button"
-            onClick={onResetFilters}
-            className="mt-5 rounded-xl bg-[#10B981] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#059669] cursor-pointer"
+            onClick={reload}
+            className="inline-flex h-8 items-center gap-1.5 font-semibold text-action-deep hover:underline"
+          >
+            <RotateCw className="h-3.5 w-3.5" aria-hidden />
+            {t.catalog.retry}
+          </button>
+        </div>
+      )}
+
+      {status === 'loading' ? (
+        <SkeletonGrid label={t.catalog.loading} />
+      ) : items.length === 0 ? (
+        <div className="flex flex-col items-center rounded-card border border-line bg-surface px-6 py-16 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-mist text-pine">
+            <SearchX className="h-6 w-6" aria-hidden />
+          </span>
+          <h2 className="mt-4 text-lg font-bold">{t.catalog.noProductsTitle}</h2>
+          <p className="mt-1 max-w-sm text-sm text-muted">{t.catalog.noProductsBody}</p>
+          <button
+            type="button"
+            onClick={onReset}
+            className="mt-5 h-11 rounded-field bg-action px-5 text-sm font-semibold text-white transition-colors hover:bg-action-deep"
           >
             {t.catalog.resetFilters}
           </button>
         </div>
       ) : (
-        <motion.div
-          layout
-          className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-        >
-          <AnimatePresence mode="popLayout">
-            {products.map((product, index) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onOpenDetails={onOpenDetails}
-                index={index}
-              />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {items.map(({ product, variantId }, i) => (
+            <ProductCard
+              // A new search match restarts the card on the matching color.
+              key={`${product.id}:${variantId ?? ''}`}
+              product={product}
+              initialVariantId={variantId}
+              wide={wideBundles && product.category === 'bundles'}
+              eager={i < 2}
+              onOpen={onOpenProduct}
+            />
+          ))}
+        </div>
       )}
     </section>
   );
 };
+
+const Chip: React.FC<{ label: string; onClear: () => void }> = ({ label, onClear }) => {
+  const { t } = useLanguage();
+  return (
+    <button
+      type="button"
+      onClick={onClear}
+      aria-label={`${t.catalog.removeFilter}: ${label}`}
+      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-action/30 bg-action/8 ps-3 pe-2 text-[13px] font-medium text-action-deep transition-colors hover:border-action"
+    >
+      <bdi className="max-w-[160px] truncate">{label}</bdi>
+      <X className="h-3.5 w-3.5" aria-hidden />
+    </button>
+  );
+};
+
+const SkeletonGrid: React.FC<{ label: string }> = ({ label }) => (
+  <div role="status" aria-label={label} className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+    {Array.from({ length: 4 }, (_, i) => (
+      <div key={i} className="rounded-card border border-line bg-surface p-3 sm:p-4">
+        <div className="skeleton aspect-square w-full" />
+        <div className="skeleton mt-4 h-4 w-4/5" />
+        <div className="skeleton mt-3 h-5 w-1/3" />
+        <div className="mt-5 flex justify-between gap-3">
+          <div className="skeleton h-7 w-2/5" />
+          <div className="skeleton h-10 w-2/5" />
+        </div>
+      </div>
+    ))}
+  </div>
+);

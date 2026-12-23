@@ -1,183 +1,154 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { CartItem, OrderRecord, Product, ProductVariant } from '../types';
+import type { CartEntry, CartLine, OrderRecord } from '../types';
+import { useCatalog } from './CatalogContext';
 
 const CART_STORAGE_KEY = 'kaze_cart_v2';
+export const MAX_QTY = 20;
 
 export type DrawerView = 'cart' | 'checkout' | 'confirmation';
 
-interface CartContextValue {
-  items: CartItem[];
+interface CartState {
+  lines: CartLine[];
   isOpen: boolean;
   view: DrawerView;
   lastOrder: OrderRecord | null;
   totalItems: number;
   subtotalMad: number;
-  openDrawer: (targetView?: DrawerView) => void;
+}
+
+interface CartActions {
+  addItem: (productId: string, variantId: string, quantity?: number) => void;
+  buyNow: (productId: string, variantId: string, quantity?: number) => void;
+  updateQty: (line: CartEntry, quantity: number) => void;
+  openDrawer: (view?: DrawerView) => void;
   closeDrawer: () => void;
-  setView: (view: DrawerView) => void;
-  addItem: (product: Product, variant?: ProductVariant, quantity?: number, openOnAdd?: boolean) => void;
-  buyNow: (product: Product, variant?: ProductVariant, quantity?: number) => void;
-  updateQty: (key: string, quantity: number) => void;
-  removeItem: (key: string) => void;
-  clearCart: () => void;
   completeOrder: (order: OrderRecord) => void;
 }
 
-const CartContext = createContext<CartContextValue | null>(null);
+// Two contexts: product cards only need the actions, which never change, so
+// they do not re-render each time the cart does.
+const StateContext = createContext<CartState | null>(null);
+const ActionsContext = createContext<CartActions | null>(null);
 
-function loadInitialCart(): CartItem[] {
+const clampQty = (n: number) => Math.max(1, Math.min(MAX_QTY, Math.round(n)));
+const same = (a: CartEntry, b: CartEntry) =>
+  a.productId === b.productId && a.variantId === b.variantId;
+
+/** Reads carts saved by earlier versions too: they carry the same three fields. */
+function loadCart(): CartEntry[] {
   try {
-    const raw = localStorage.getItem(CART_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[]');
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (e) =>
+          typeof e?.productId === 'string' &&
+          typeof e?.variantId === 'string' &&
+          Number.isFinite(e?.quantity)
+      )
+      .map((e) => ({ productId: e.productId, variantId: e.variantId, quantity: clampQty(e.quantity) }));
   } catch {
     return [];
   }
 }
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>(loadInitialCart);
+  const { products } = useCatalog();
+  const [entries, setEntries] = useState<CartEntry[]>(loadCart);
   const [isOpen, setIsOpen] = useState(false);
   const [view, setView] = useState<DrawerView>('cart');
   const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
 
   useEffect(() => {
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(entries));
     } catch {
-      // ignore storage errors
+      // Private mode: the cart simply lasts for this visit.
     }
-  }, [items]);
+  }, [entries]);
 
-  const upsertCartItem = useCallback((product: Product, variant?: ProductVariant, quantity = 1) => {
-    const activeVariant = variant ?? product.variants[0];
-    const key = `${product.id}::${activeVariant.id}`;
-
-    setItems((prev) => {
-      const existingIndex = prev.findIndex((i) => i.key === key);
-      if (existingIndex >= 0) {
-        const next = [...prev];
-        next[existingIndex] = {
-          ...next[existingIndex],
-          quantity: Math.min(20, next[existingIndex].quantity + quantity),
-        };
-        return next;
-      }
-      return [
-        ...prev,
-        {
-          key,
-          productId: product.id,
-          variantId: activeVariant.id,
-          name: product.name,
-          variantLabel: activeVariant.label,
-          swatchColors: activeVariant.swatchColors,
-          image: activeVariant.image || product.image,
-          unitPriceMad: activeVariant.priceMad,
-          quantity: Math.max(1, Math.min(20, quantity)),
-        },
-      ];
-    });
-  }, []);
-
-  const addItem = useCallback(
-    (product: Product, variant?: ProductVariant, quantity = 1, openOnAdd = false) => {
-      upsertCartItem(product, variant, quantity);
-      if (openOnAdd) {
-        setView('cart');
-        setIsOpen(true);
-      }
-    },
-    [upsertCartItem]
-  );
-
-  const buyNow = useCallback(
-    (product: Product, variant?: ProductVariant, quantity = 1) => {
-      upsertCartItem(product, variant, quantity);
-      setView('checkout');
-      setIsOpen(true);
-    },
-    [upsertCartItem]
-  );
-
-  const updateQty = useCallback((key: string, quantity: number) => {
-    if (quantity <= 0) {
-      setItems((prev) => prev.filter((item) => item.key !== key));
-      return;
-    }
-    setItems((prev) =>
-      prev.map((item) => (item.key === key ? { ...item, quantity: Math.min(20, quantity) } : item))
+  const addItem = useCallback((productId: string, variantId: string, quantity = 1) => {
+    const entry = { productId, variantId, quantity: clampQty(quantity) };
+    setEntries((prev) =>
+      prev.some((e) => same(e, entry))
+        ? prev.map((e) => (same(e, entry) ? { ...e, quantity: clampQty(e.quantity + quantity) } : e))
+        : [...prev, entry]
     );
   }, []);
 
-  const removeItem = useCallback((key: string) => {
-    setItems((prev) => prev.filter((item) => item.key !== key));
+  const openDrawer = useCallback((next: DrawerView = 'cart') => {
+    setView(next);
+    setIsOpen(true);
   }, []);
 
-  const clearCart = useCallback(() => setItems([]), []);
+  const buyNow = useCallback(
+    (productId: string, variantId: string, quantity = 1) => {
+      addItem(productId, variantId, quantity);
+      openDrawer('checkout');
+    },
+    [addItem, openDrawer]
+  );
 
-  const openDrawer = useCallback((targetView: DrawerView = 'cart') => {
-    setView(targetView);
-    setIsOpen(true);
+  const updateQty = useCallback((line: CartEntry, quantity: number) => {
+    setEntries((prev) =>
+      quantity <= 0
+        ? prev.filter((e) => !same(e, line))
+        : prev.map((e) => (same(e, line) ? { ...e, quantity: clampQty(quantity) } : e))
+    );
   }, []);
 
   const closeDrawer = useCallback(() => setIsOpen(false), []);
 
   const completeOrder = useCallback((order: OrderRecord) => {
     setLastOrder(order);
-    setItems([]);
+    setEntries([]);
     setView('confirmation');
-    setIsOpen(true);
   }, []);
 
-  const totalItems = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
-  const subtotalMad = useMemo(
-    () => items.reduce((sum, item) => sum + item.unitPriceMad * item.quantity, 0),
-    [items]
+  const lines = useMemo<CartLine[]>(
+    () =>
+      entries.flatMap((entry) => {
+        const product = products.find((p) => p.id === entry.productId);
+        const variant = product?.variants.find((v) => v.id === entry.variantId);
+        return product && variant
+          ? [{ ...entry, key: `${product.id}::${variant.id}`, product, variant }]
+          : [];
+      }),
+    [entries, products]
   );
 
-  const value = useMemo<CartContextValue>(
+  const state = useMemo<CartState>(
     () => ({
-      items,
+      lines,
       isOpen,
       view,
       lastOrder,
-      totalItems,
-      subtotalMad,
-      openDrawer,
-      closeDrawer,
-      setView,
-      addItem,
-      buyNow,
-      updateQty,
-      removeItem,
-      clearCart,
-      completeOrder,
+      totalItems: lines.reduce((sum, l) => sum + l.quantity, 0),
+      subtotalMad: lines.reduce((sum, l) => sum + l.variant.priceMad * l.quantity, 0),
     }),
-    [
-      items,
-      isOpen,
-      view,
-      lastOrder,
-      totalItems,
-      subtotalMad,
-      openDrawer,
-      closeDrawer,
-      addItem,
-      buyNow,
-      updateQty,
-      removeItem,
-      clearCart,
-      completeOrder,
-    ]
+    [lines, isOpen, view, lastOrder]
   );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  const actions = useMemo<CartActions>(
+    () => ({ addItem, buyNow, updateQty, openDrawer, closeDrawer, completeOrder }),
+    [addItem, buyNow, updateQty, openDrawer, closeDrawer, completeOrder]
+  );
+
+  return (
+    <ActionsContext.Provider value={actions}>
+      <StateContext.Provider value={state}>{children}</StateContext.Provider>
+    </ActionsContext.Provider>
+  );
 };
 
-export function useCart(): CartContextValue {
-  const ctx = useContext(CartContext);
+export function useCart(): CartState {
+  const ctx = useContext(StateContext);
   if (!ctx) throw new Error('useCart must be used within CartProvider');
+  return ctx;
+}
+
+export function useCartActions(): CartActions {
+  const ctx = useContext(ActionsContext);
+  if (!ctx) throw new Error('useCartActions must be used within CartProvider');
   return ctx;
 }

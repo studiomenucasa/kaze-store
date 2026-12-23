@@ -2,15 +2,23 @@ export type Locale = 'en' | 'fr' | 'ar';
 
 export type Category = 'all' | 'cooling' | 'audio' | 'keyboards' | 'mousepads' | 'bundles';
 
-export type CategoryFilter =
-  | Category
-  | 'mobile-packs'
-  | 'desk-bundles'
-  | 'new';
+export type CategoryFilter = Category | 'setups' | 'new';
 
 export type SortOption = 'featured' | 'price-asc' | 'price-desc';
 
 export type LocalizedText = Record<Locale, string>;
+
+export type GalleryRole = 'product' | 'combo' | 'keyboard' | 'mousepad' | 'cooler' | 'sleeves';
+
+export interface GalleryShot {
+  src: string;
+  role: GalleryRole;
+  /** Names the exact piece shown, e.g. "Topographic Black Pad". */
+  label?: LocalizedText;
+}
+
+/** Never empty: slot 1 is the card image AND the first image in the drawer. */
+export type VariantGallery = [GalleryShot, ...GalleryShot[]];
 
 export interface ProductVariant {
   id: string;
@@ -19,7 +27,7 @@ export interface ProductVariant {
   swatchColors: [string, string];
   priceMad: number;
   compareAtMad?: number;
-  image: string;
+  gallery: VariantGallery;
   inStock: boolean;
 }
 
@@ -28,6 +36,9 @@ export interface ProductSpec {
   label: LocalizedText;
   value: LocalizedText;
 }
+
+/** `role` links a checklist line to the matching picture of the chosen variant. */
+export type BundleItem = LocalizedText & { role?: GalleryRole };
 
 export interface Product {
   id: string;
@@ -41,34 +52,31 @@ export interface Product {
   isHeroHighlight?: boolean;
   isBestValue?: boolean;
   featuredRank: number;
-  image: string;
-  gallery: string[];
-  priceMad: number;
-  compareAtMad?: number;
   specPills: LocalizedText[];
   specs: ProductSpec[];
-  variants: ProductVariant[];
-  bundleIncludes?: LocalizedText[];
+  variants: [ProductVariant, ...ProductVariant[]];
+  bundleIncludes?: BundleItem[];
   relatedIds: string[];
-  inStock: boolean;
 }
 
-export interface CarouselCategoryItem {
-  id: Exclude<CategoryFilter, 'all' | 'bundles' | 'new'>;
-  image: string;
-  countCategory: Exclude<Category, 'all'> | 'mobile-packs' | 'desk-bundles';
-}
-
-export interface CartItem {
-  key: string; // `${productId}::${variantId}`
+/** What the drawer shows. `variantId` is always the one the shopper was looking at. */
+export interface Selection {
   productId: string;
   variantId: string;
-  name: LocalizedText;
-  variantLabel: LocalizedText;
-  swatchColors?: [string, string];
-  image: string;
-  unitPriceMad: number;
+}
+
+/** What we persist: ids only. Names, prices and pictures come from the catalog. */
+export interface CartEntry {
+  productId: string;
+  variantId: string;
   quantity: number;
+}
+
+/** A cart entry resolved against the current catalog. */
+export interface CartLine extends CartEntry {
+  key: string;
+  product: Product;
+  variant: ProductVariant;
 }
 
 export type OrderStatus = 'Pending' | 'Confirmed' | 'Shipped' | 'Delivered';
@@ -102,7 +110,7 @@ export interface CreateOrderPayload {
   city: string;
   address: string;
   paymentMethod: 'COD';
-  items: CartItem[];
+  lines: CartLine[];
   totalMad: number;
   locale: Locale;
 }
